@@ -45,10 +45,50 @@
     "serverAuthoritative": true
   },
   "scheduling": {
-    "pickupWindowPolicy": "pending_confirmation",
-    "deliveryDeadlineOptional": true,
-    "deadlinePerDestination": true,
-    "deadlineStepMinutes": 30
+    "pickupWindowPolicy": "customer_available_window",
+    "fixed90MinuteSlots": false,
+    "serviceDateRequired": true,
+    "initialSelection": null,
+    "sharedAcrossPlans": true,
+    "stepMinutes": 30,
+    "pickup": {
+      "options": [
+        {
+          "id": "any",
+          "label": "何時でも大丈夫です"
+        },
+        {
+          "id": "window",
+          "label": "お渡しできる時間があります"
+        }
+      ],
+      "windowFields": [
+        "from",
+        "to"
+      ]
+    },
+    "delivery": {
+      "perDestination": true,
+      "options": [
+        {
+          "id": "any",
+          "label": "当日中なら何時でも大丈夫です"
+        },
+        {
+          "id": "window",
+          "label": "お受け取りできる時間があります"
+        }
+      ],
+      "windowFields": [
+        "from",
+        "to"
+      ]
+    },
+    "confirmation": "manual_after_feasibility_check",
+    "urgentPriority": "prefer_when_feasible",
+    "customerNotice": "ご希望のお時間を確認し、配送状況に合わせてご案内いたします。",
+    "validateWindowOrder": true,
+    "validateSameDay": true
   },
   "migration": {
     "legacyRatesMustNotBeUsedForNewQuotes": true,

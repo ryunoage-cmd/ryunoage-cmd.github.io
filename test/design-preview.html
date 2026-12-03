@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>NOAGE（ノアージュ）｜集荷したその日にお届け。</title>
+    <style>
+        :root {
+            --blue: #0875c7;
+            --green: #16b9a5;
+            --ink: #17344c;
+            --muted: #607585;
+            --pale: #eff9fc
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            font-family: "Yu Gothic", Meiryo, sans-serif;
+            color: var(--ink);
+            line-height: 1.8;
+            background: #fff
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            background: #ffffffed;
+            backdrop-filter: blur(12px);
+            z-index: 2;
+            border-bottom: 1px solid #e6f1f5
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 12px 20px
+        }
+
+        .brand {
+            font-weight: 900;
+            letter-spacing: .12em;
+            color: var(--blue);
+            font-size: 23px
+        }
+
+        .links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .links a:hover {
+            color: var(--blue)
+        }
+
+        .hero {
+            min-height: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 72px 20px;
+            background: radial-gradient(circle at 50% 40%, #e9fcfb 0%, #fff 58%)
+        }
+
+        .hero img {
+            display: block;
+            width: min(290px, 70vw);
+            height: auto;
+            margin: 0 auto 22px
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: .15em
+        }
+
+        .hero h1 {
+            font-size: clamp(26px, 4vw, 43px);
+            line-height: 1.45;
+            margin: 12px 0
+        }
+
+        .tagline {
+            color: var(--muted);
+            font-size: 17px;
+            margin: 8px 0 30px
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 28px;
+            border-radius: 999px;
+            background: linear-gradient(110deg, var(--blue), var(--green));
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 20px #0875c722
+        }
+
+        .btn.secondary {
+            background: white;
+            color: var(--blue);
+            border: 2px solid var(--blue);
+            box-shadow: none
+        }
+
+        section {
+            padding: 76px 20px;
+            scroll-margin-top: 70px
+        }
+
+        .wrap {
+            max-width: 1040px;
+            margin: auto
+        }
+
+        .soft {
+            background: var(--pale)
+        }
+
+        h2 {
+            text-align: center;
+            font-size: clamp(24px, 3vw, 32px);
+            margin: 0 0 12px
+        }
+
+        h2:after {
+            content: "";
+            display: block;
+            width: 54px;
+            height: 4px;
+            border-radius: 4px;
+            margin: 14px auto 26px;
+            background: linear-gradient(90deg, var(--blue), var(--green))
+        }
+
+        .intro {
+            text-align: center;
+            color: var(--muted);
+            max-width: 720px;
+            margin: 0 auto 30px
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px
+        }
+
+        .card {
+            padding: 28px 24px;
+            background: #fff;
+            border: 1px solid #e3eff3;
+            border-radius: 18px;
+            box-shadow: 0 8px 28px #1c6c9710
+        }
+
+        .card h3 {
+            color: var(--blue);
+            margin: 0 0 10px
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--muted)
+        }
+
+        .price {
+            text-align: center;
+            font-size: clamp(24px, 4vw, 39px);
+            font-weight: 900;
+            color: var(--blue)
+        }
+
+        .price small {
+            font-size: 15px;
+            color: var(--muted)
+        }
+
+        .note {
+            font-size: 14px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px
+        }
+
+        .area h3 {
+            color: var(--blue)
+        }
+
+        details {
+            padding: 17px 20px;
+            border-bottom: 1px solid #d9e7ed;
+            background: white
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        details p {
+            color: var(--muted)
+        }
+
+        .contact {
+            text-align: center
+        }
+
+        .contact p {
+            color: var(--muted)
+        }
+
+        footer {
+            background: #13364f;
+            color: #fff;
+            text-align: center;
+            padding: 28px 15px;
+            font-size: 13px
+        }
+
+        @media(max-width:700px) {
+            .nav {
+                display: block;
+                text-align: center
+            }
+
+            .links {
+                justify-content: center;
+                gap: 8px 14px;
+                margin-top: 6px;
+                font-size: 11px
+            }
+
+            .hero {
+                min-height: 540px;
+                padding: 45px 16px
+            }
+
+            .cards,
+            .area {
+                grid-template-columns: 1fr
+            }
+
+            section {
+                padding: 55px 17px
+            }
+        }
+
+        /* 既存の配色とレイアウトを維持した追加スタイル */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left
+        }
+
+        .field.wide {
+            grid-column: 1/-1
+        }
+
+        .field label {
+            font-size: 14px;
+            font-weight: 700
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbdfe8;
+            border-radius: 10px;
+            font: inherit;
+            background: #fff;
+            color: var(--ink)
+        }
+
+        .field textarea {
+            min-height: 100px;
+            resize: vertical
+        }
+
+        .panel {
+            max-width: 850px;
+            margin: 28px auto 0;
+            background: white;
+            border: 1px solid #e3eff3;
+            border-radius: 18px;
+            padding: 25px;
+            text-align: left
+        }
+
+        .panel h3 {
+            color: var(--blue);
+            margin: 0 0 12px
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .result {
+            padding: 18px;
+            border-radius: 12px;
+            background: var(--pale);
+            margin-top: 18px
+        }
+
+        .result strong {
+            font-size: 25px;
+            color: var(--blue)
+        }
+
+        button.btn {
+            border: 0;
+            cursor: pointer;
+            font: inherit
+        }
+
+        .ghost {
+            border: 1px solid var(--blue);
+            color: var(--blue);
+            border-radius: 9px;
+            padding: 8px 14px;
+            background: white;
+            cursor: pointer
+        }
+
+        .dest {
+            padding: 14px 0;
+            border-bottom: 1px solid #e3eff3
+        }
+
+        .dest-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px
+        }
+
+        .dest-title strong {
+            color: var(--blue)
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .status {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0)
+        }
+
+        @media(max-width:700px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .panel {
+                padding: 18px
+            }
+
+            .field.wide {
+                grid-column: auto
+            }
+
+            .links {
+                line-height: 1.7
+            }
+        }
+    </style>
+<meta name="description" content="NOAGE（ノアージュ）は東京23区・草加周辺から関東圏へ、常温のお荷物を当日配送。法人・店舗・個人のお客様に対応。"><meta name="theme-color" content="#0875c7"><link rel="icon" href="NOAGE_logo_clean.png"><style>
+[hidden]{display:none!important}.hero{background:white;min-height: min(720px, 90vh)}.hero img{width:min(340px,75vw)}.nav{max-width:1180px}.links{align-items:center}.btn{cursor:pointer}.hero .replay{margin-top:20px}.opening{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center}.opening[hidden]{display:none}.opening video{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}.opening-controls{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:end}.opening-controls button{color:white;background:#172437d9;border:1px solid #fff;border-radius:30px;padding:12px 18px;cursor:pointer;font:inherit}.opening-status{position:absolute;top:15px;color:white;background:#000a;padding:6px 12px}.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.slot{border:1px solid #b8d8e6;background:#fff;border-radius:10px;padding:10px;cursor:pointer;color:var(--ink);font:inherit}.slot[aria-pressed=true]{border:2px solid var(--blue);background:#e3f5ff}.slot:disabled{opacity:.5;cursor:not-allowed}.notice{padding:12px 16px;border-left:3px solid #0875c7;background:#eff9fc;margin:14px 0}.price-table{width:100%;border-collapse:collapse}.price-table th,.price-table td{padding:12px;border-bottom:1px solid #d9e7ed;text-align:left}.price-table th{width:38%}.small a{text-decoration:underline}.field input[type=checkbox]{width:auto}.section-kicker{text-align:center;font-size:12px;letter-spacing:.18em;color:var(--blue);font-weight:bold}.ghost:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{border:2px solid var(--blue)}.muted{color:var(--muted)}.vehicle-placeholder{border:1px dashed #bed3df;padding:20px;border-radius:12px}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #16b9a5;outline-offset:3px}@media(max-width:700px){.hero{min-height:540px}.nav{padding:8px}.price-table th,.price-table td{padding:8px}.opening-controls button{font-size:14px}.hero .actions .btn{width:100%;max-width:320px}}
+</style><script src="config.js" defer></script><script src="app.js" defer></script><style>.choices,.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choice{font:inherit;border:1px solid #b8d8e6;border-radius:12px;background:white;color:var(--ink);padding:14px;cursor:pointer}.choice[aria-pressed=true],.slot[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}.choice.omakase[aria-pressed=true]{background:#087f72;border-color:#087f72}.slot[data-state="○"]:not([aria-pressed=true]){color:#18764b;border-color:#18764b}.slot[data-state="△"]:not([aria-pressed=true]){color:#876000;border-color:#b68b26}.slot[data-state="×"]{color:#a33;border-color:#a33}.counter{display:flex;align-items:center;gap:16px}.counter button{min-width:48px;min-height:48px;font-size:22px}.wide{grid-column:1/-1}.choice small{font-size:12px}#plans{grid-template-columns:1fr}.slot{min-height:48px}button:active{filter:brightness(.85)}@media(max-width:700px){.slot{font-size:13px}}</style><style>:root{--muted:#435b6c;--green:#087e73;--pale:#f0f9fa}.field input,.field textarea,.field select,.choice,.slot{border:1.5px solid #778e9e}.panel,.card{border:1px solid #91a9b7}.dest{border-bottom:1px solid #91a9b7}.choice.omakase[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}.field label{font-size:16px}.field input,.field select,.field textarea{font-size:16px}.choice,.ghost{min-height:44px}.choice[aria-pressed=true]{background:#0865ad}.counter{gap:10px;flex-wrap:wrap}.counter input{width:100px;text-align:center;font-weight:bold;font-size:22px}.deadline{padding:14px;border:1px solid #8299a7;border-radius:12px;background:#f4fafb;margin:10px 0}.deadline .choices{margin:8px 0}.deadline output{font-size:24px;font-weight:bold;color:#075c9e;min-width:80px;text-align:center}.vehicle-info{border:1px solid #8299a7;border-radius:12px;background:#f4fafb;padding:14px}.vehicle-info svg{max-width:420px;width:100%;display:block;margin:auto}.step-heading{background:#e6f5f4;border-left:5px solid #087e73;padding:10px 14px;border-radius:8px;margin:8px 0;color:#17344c}.btn{background:linear-gradient(110deg,#0865ad,#087e73)}.small{font-size:14px}.field input::placeholder,.field textarea::placeholder{color:#586d7c;opacity:1}@media(max-width:700px){.deadline .choices{grid-template-columns:1fr}.panel{padding:14px}.counter{gap:8px}}</style><style>header{background:linear-gradient(110deg,#0875c7,#0ba88d);color:white}.brand{color:white;font-style:italic}.links a:hover{color:#e1fff4}.hero{min-height:0;padding:32px 20px;background:linear-gradient(#d7f1ff 0%,#f4fcff 55%,#fff 100%)}.home-inner{width:min(880px,100%)}.home-art{display:flex;align-items:center;justify-content:center;gap:5%;margin:auto;max-width:650px}.hero .home-art img{width:44%;max-width:290px;margin:0;mix-blend-mode:multiply;object-fit:contain}.hero h1{color:#123a60;font-weight:900;margin:12px 0 4px}.hero .tagline{margin:0 0 20px}.home-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.home-plans a{background:white;border:2px solid #1680bc;border-radius:14px;padding:14px 6px;color:#12649d;display:flex;flex-direction:column;box-shadow:0 4px 12px #136f9b12}.home-plans a:first-child{border-color:#15977d;color:#087e73}.home-plans strong{font-size:clamp(14px,2.5vw,21px)}.home-plans span,.home-plans small{font-size:clamp(11px,1.7vw,14px)}.hero .actions{display:grid;justify-items:center;gap:10px}.home-primary{background:#098b68;width:min(100%,500px);font-size:20px}.home-secondary{display:flex;gap:10px;width:min(100%,500px)}.home-secondary .btn{flex:1;padding:10px 6px}.hero .replay{margin-top:12px}.choice[aria-pressed=true],.choice.omakase[aria-pressed=true],.slot[aria-pressed=true]{background:#e5f7ed;color:#086c50;border:2px solid #098b68}.choice[aria-pressed=true]::after{content:" ✓"}.hero a:active{filter:brightness(.9)}@media(max-width:700px){.hero{padding:22px 12px;min-height:0}.hero .home-art img{width:45%}.home-plans{gap:6px}.home-plans a{padding:10px 3px}.hero .actions .btn{max-width:none}.hero h1{font-size:clamp(23px,6vw,34px)}.hero .tagline{font-size:13px}.home-secondary .btn{font-size:14px}}</style></head>
+
+<body><div class="opening" id="opening" role="dialog" aria-label="NOAGEオープニング動画" aria-modal="true" hidden><video id="openingVideo" src="NOAGE_sync_v8_quiet.mp4" playsinline preload="metadata"></video><div class="opening-controls"><button type="button" id="soundButton" hidden>音ありで再生</button><button type="button" id="skipOpening">スキップ</button></div></div>
+    <header>
+        <div class="nav"><a class="brand" href="#home">NOAGE</a>
+            <nav class="links"><a href="#about">NOAGEについて</a><a href="#service">配送サービス</a><a href="#price">料金</a><a
+                    href="#area">対応エリア</a><a href="#vehicle">車両情報</a><a href="#booking">配送依頼</a><a href="#faq">FAQ</a><a href="#contact">お問い合わせ</a></nav>
+        </div>
+    </header>
+    <main>
+        <section class="hero" id="home"><div class="home-inner"><div class="home-art"><img src="NOAGE_logo_clean.png" alt="NOAGE公式ロゴ"><img src="ノア君.PNG" alt="ノアくん"></div><h1>集荷したその日にお届け。</h1><p class="tagline">大切なお荷物を、丁寧に。想いをつなぎ、未来を運ぶ。</p><div class="home-plans"><a href="#booking"><strong>おまかせ配送</strong><span>通常より300円お得</span><small>基本1,200円＋100円/km</small></a><a href="#booking"><strong>通常配送</strong><span>ご希望の時間を相談</span><small>基本1,500円＋100円/km</small></a><a href="#contact"><strong>定期配送</strong><span>店舗・法人のお客様</span><small>お気軽にご相談ください</small></a></div><div class="actions"><a class="btn home-primary" href="#booking">配送を依頼する</a><div class="home-secondary"><a class="btn secondary" href="#booking">料金を確認する</a><a class="btn secondary" href="#area">対応エリア</a></div></div><button class="ghost replay" id="replayOpening" type="button">オープニングを見る</button></div></section>
+        <section id="about">
+            <div class="wrap">
+                <h2>NOAGEについて</h2>
+                <p class="intro">NOAGE（ノアージュ）は、お客様の大切なお荷物を、丁寧に運ぶ軽貨物配送サービスです。店舗・事業者様から個人のお客様まで、集荷やお届けのご希望を伺いながら、柔軟に対応します。
+                </p>
+            </div>
+        </section>
+        <section id="service" class="soft">
+            <div class="wrap">
+                <h2>配送サービス</h2>
+                <p class="intro">常温のお荷物を対象に、集荷からお届けまでご相談いただけます。</p>
+                <div class="cards">
+                    <div class="card">
+                        <h3>スポット配送</h3>
+                        <p>必要なときに、1回からご依頼いただける配送サービスです。店舗間の荷物移動、商品の納品、個人のお荷物など、お気軽にご相談ください。</p>
+                    </div>
+                    <div class="card">
+                        <h3>ルート配送</h3>
+                        <p>複数のお届け先へ順に配送します。納品順や時間、荷物量を確認してご案内します。</p>
+                    </div>
+                    <div class="card">
+                        <h3>定期配送</h3>
+                        <p>店舗や事業者様の継続的な配送についてご相談いただけます。</p>
+                    </div>
+                </div>
+                <p class="note">※ 集荷・配達の希望時間、荷物量、配送先により対応可否をご案内します。</p>
+            </div>
+        </section>
+        <section id="omakase-service"><div class="wrap"><h2>おまかせ配送</h2><div class="card"><p>集荷・配達の具体的な時間をNOAGEにお任せいただくことで、基本料金が300円お得になります。受け渡し可能時間内で調整し、集荷したその日にお届けします。</p></div></div></section><section id="pickup-service"><div class="wrap"><h2>引き取りお任せ便</h2><p class="intro">購入済みの商品を、お客様に代わって店舗で受け取り、ご指定の場所へお届けします。</p><div class="card"><p>店舗が代理受け取りを認めていること、商品代金のお支払いが済んでいることが条件です。立替払いは行いません。常温で車両に積載可能な商品が対象です。返品・交換はお客様ご自身でお願いします。</p></div></div></section><section id="price">
+            <div class="wrap">
+                <h2>配送料金</h2>
+                <p class="intro">わかりやすい距離制の料金です。</p>
+                <div class="price">おまかせ配送（おすすめ） 1,200円 <small>＋</small> 100円/km</div><div class="price">通常配送 1,500円 <small>＋</small> 100円/km</div>
+                <p class="note">すべて税込。集荷先から納品先までのGoogleマップ推奨の一般道走行距離を基準に計算します。</p>
+                <div class="cards">
+                    <div class="card">
+                        <h3>5kmの場合</h3>
+                        <p>2,000円（税込）<br>おまかせ：1,700円（税込）</p>
+                    </div>
+                    <div class="card">
+                        <h3>10kmの場合</h3>
+                        <p>2,500円（税込）<br>おまかせ：2,200円（税込）</p>
+                    </div>
+                    <div class="card">
+                        <h3>20kmの場合</h3>
+                        <p>3,500円（税込）<br>おまかせ：3,200円（税込）</p>
+                    </div>
+                </div>
+                <p class="note">複数納品は、最初の納品先から次の納品先へ順に走行距離を加算します。高速道路料金は別途実費です。<br>※ 上記は距離を仮定した計算例です。
+                </p>
+<div class="panel"><h3>荷積み・荷降ろし・待機料金</h3><table class="price-table"><tbody><tr><th>集荷先での作業</th><td>15分まで基本料金内</td></tr><tr><th>納品先での作業</th><td>各納品先15分まで基本料金内</td></tr><tr><th>超過料金</th><td>5分ごと200円（税込）</td></tr><tr><th>待機</th><td>荷主様・荷受け様の都合による待機も同じ料金体系</td></tr></tbody></table><p class="small">各地点での荷積み・荷降ろしと対象となる待機時間は合算し、重複して請求しません。通常の荷物の受け渡しを対象とし、設置・組立・特殊作業などは対象外です。作業内容により事前にご相談ください。</p></div>            </div>
+        </section>
+
+
+        <section id="area" class="soft">
+            <div class="wrap">
+                <h2>対応エリア</h2>
+                <div class="area">
+                    <div class="card">
+                        <h3>集荷対応エリア</h3>
+                        <p>東京都23区／草加市／越谷市／三郷市／八潮市／川口市</p>
+                    </div>
+                    <div class="card">
+                        <h3>配達対応エリア</h3>
+                        <p>関東圏を中心に対応。遠方への配送もご相談ください。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+<section id="vehicle"><div class="wrap"><h2>車両・積載可能サイズ</h2><p class="intro">軽貨物車両で、常温のお荷物を丁寧にお運びします。</p><div class="area"><div class="card"><h3>使用車両</h3><p>スクラムワゴン（ハイルーフ）<br>箱梱包を推奨しています。必要に応じてオリコンをご用意します。</p></div><div class="card"><h3>積載について</h3><div class="vehicle-info"><svg viewBox="0 0 340 190" role="img" aria-label="荷室の幅、奥行き、高さのイメージ図"><g stroke="#476b83" stroke-width="2" stroke-linejoin="round"><path d="M45 60 L205 60 L280 100 L120 100 Z" fill="#dceef5"/><path d="M45 60 V135 L120 175 V100 Z" fill="#bddbe9"/><path d="M120 100 H280 V175 H120 Z" fill="#eef7fa"/></g><g stroke="#0875c7" stroke-width="2"><path d="M45 43 H205 M45 37 V49 M205 37 V49 M218 48 L293 88 M215 54 L221 42 M290 94 L296 82 M298 100 V175 M292 100 H304 M292 175 H304"/></g><g fill="#17344c" font-size="12" text-anchor="middle"><text x="125" y="30">奥行き</text><text x="265" y="49">幅</text><text x="320" y="140">高さ</text><text x="200" y="142">荷室</text></g></svg><p class="small">荷室のイメージ図（縮尺なし）</p><p><strong>積載例：</strong>65 × 37 × 20cmの箱で17箱が目安です。荷物の形・重さによって変わります。</p><p class="small">荷室の幅・高さ・奥行き、後部ドア開口寸法、積載可能重量は実車確認後に掲載します。大きなお荷物もお気軽にご相談ください。</p></div></div></div><p class="note">積みきれない場合は、複数回の配送や翌日への持ち越しをご相談します。工事用具等はお取り扱いできません。</p></div></section>        <section id="faq">
+            <div class="wrap">
+                <h2>よくある質問</h2>
+                <details>
+                    <summary>当日の配送はお願いできますか？</summary>
+                    <p>集荷したその日にお届けするサービスです。受付時にご希望を伺い、運行状況を確認して対応可否をご案内します。</p>
+                </details>
+                <details>
+                    <summary>時間指定はできますか？</summary>
+                    <p>通常配送では90分単位の集荷希望時間を選べます。おまかせ配送では受け取り期限を伺い、NOAGEが時間を調整します。いずれもご予約確定前に対応可否をご案内します。</p>
+                </details>
+                <details>
+                    <summary>冷蔵・冷凍品は運べますか？</summary>
+                    <p>現在は常温配送のみ対応しています。</p>
+                </details>
+                <details>
+                    <summary>複数の納品先にも対応できますか？</summary>
+                    <p>はい。荷物量や配送順などを確認してお見積もりします。</p>
+                </details><details><summary>不在の場合はどうなりますか？</summary><p>原則手渡しです。不在時は荷主様の指示に従い、置き配の場合は写真で記録します。</p></details><details><summary>予約したら配送は確定しますか？</summary><p>申請は仮受付です。NOAGEが運行状況・荷物・希望時間を確認し、承認のご連絡をした時点で確定します。</p></details><details><summary>当日依頼の締切はありますか？</summary><p>当日の運行状況により異なります。通常の締切時刻は準備中です。遅い時間のご依頼も個別にご相談ください。</p></details></div></section><section id="booking" class="soft"><div class="wrap"><h2>配送料金の確認・配送依頼</h2><p class="intro">大切なお荷物をお届けします。まずは住所を入力して料金をご確認ください。そのまま配送をご相談いただけます。</p><div class="panel"><form id="requestForm" class="form-grid"><h3 class="wide step-heading">① 集荷先とお届け先</h3><div class="field wide"><label for="pickup">集荷先住所 *</label><input id="pickup" maxlength="300" required autocomplete="street-address" placeholder="都道府県・市区町村・番地"></div><div id="destinations" class="wide"></div><div class="form-actions wide"><button class="ghost" id="addDest" type="button">＋ 納品先を追加</button><button class="ghost" id="mapRoute" type="button">Googleマップで経路を確認</button></div><div class="field wide"><h3 class="step-heading">② 配送プランを選ぶ</h3><select id="bookingService" hidden><option value="omakase">おまかせ配送</option><option value="normal">通常配送</option></select><div class="choices" id="plans"><button type="button" class="choice omakase" data-value="omakase">◎ おまかせ配送（おすすめ）<br>1,200円＋100円/km<br><small>時間はNOAGEにお任せ・300円お得</small></button><button type="button" class="choice" data-value="normal">通常配送<br>1,500円＋100円/km<br><small>ご希望の時間を伺い、調整します</small></button></div></div><div class="wide"><button class="btn" id="autoDistance" type="button">配送料金を自動計算する</button><p id="mapStatus" class="small status" role="status"></p><div class="result" aria-live="polite"><div id="distanceTotal">走行距離合計：未計算</div>概算配送料：<strong id="estimateTotal">未計算</strong><p class="small">税込。高速代・超過作業料金等は別途。</p></div></div><div class="field wide"><h3 class="step-heading">③ お日にちとお時間</h3><label for="bookingDate">集荷希望日 *</label><input type="date" id="bookingDate" required><label>集荷希望時間</label><div id="slots" class="slots"></div><p class="small">○ 受付可　△ 要相談　× 受付停止</p><p id="slotStatus" class="small status" role="status"></p></div><div class="field" id="normalDelivery"><label for="deliveryTime">お届けの希望時刻（任意）</label><input id="deliveryTime" type="time"></div><div class="field wide" id="omakaseWindows" hidden><label for="pickupWindow">お荷物をお預かりできる時間 *</label><input id="pickupWindow" maxlength="300" placeholder="例：11:00〜16:00、営業時間内いつでも"><p>お届け先ごとのお受け取りのご都合を教えてください。</p><div id="deadlineList"></div><textarea id="deliveryWindow" hidden maxlength="1000"></textarea><p class="small">お受け取り期限はご希望として伺います。運行状況を確認してご予約を確定します。お急ぎの場合は通常配送もご相談ください。</p></div><div class="field"><label for="serviceType">配送サービス</label><select id="serviceType"><option>スポット配送</option><option>ルート配送</option><option>定期配送</option><option>引き取りお任せ便</option><option>その他のご相談</option></select></div><div class="field wide"><h3 class="step-heading">④ お荷物について</h3><details class="vehicle-info"><summary>🚚 どのくらいの荷物が載るの？</summary><div class="vehicle-info"><svg viewBox="0 0 340 190" role="img" aria-label="荷室の幅、奥行き、高さのイメージ図"><g stroke="#476b83" stroke-width="2" stroke-linejoin="round"><path d="M45 60 L205 60 L280 100 L120 100 Z" fill="#dceef5"/><path d="M45 60 V135 L120 175 V100 Z" fill="#bddbe9"/><path d="M120 100 H280 V175 H120 Z" fill="#eef7fa"/></g><g stroke="#0875c7" stroke-width="2"><path d="M45 43 H205 M45 37 V49 M205 37 V49 M218 48 L293 88 M215 54 L221 42 M290 94 L296 82 M298 100 V175 M292 100 H304 M292 175 H304"/></g><g fill="#17344c" font-size="12" text-anchor="middle"><text x="125" y="30">奥行き</text><text x="265" y="49">幅</text><text x="320" y="140">高さ</text><text x="200" y="142">荷室</text></g></svg><p class="small">荷室のイメージ図（縮尺なし）</p><p><strong>積載例：</strong>65 × 37 × 20cmの箱で17箱が目安です。荷物の形・重さによって変わります。</p><p class="small">荷室の幅・高さ・奥行き、後部ドア開口寸法、積載可能重量は実車確認後に掲載します。大きなお荷物もお気軽にご相談ください。</p></div></details><h3>荷物の種類 *</h3><div id="cargoChoices" class="choices"><button type="button" class="choice" data-value="段ボール">📦 段ボール</button><button type="button" class="choice" data-value="書類">📄 書類</button><button type="button" class="choice" data-value="商品">🛍 商品</button><button type="button" class="choice" data-value="その他">その他</button></div><label for="cargoNote">荷物の詳細・備考</label><p class="small">例：みかん箱くらいの大きさ、約10kg、割れやすい商品など。大きなお荷物や重いお荷物は、サイズと重さもお知らせいただけると助かります。</p><textarea id="cargoNote" maxlength="1700" placeholder="分かる範囲でお気軽にお知らせください"></textarea><label>荷物の個数 *</label><div class="counter"><button type="button" class="ghost" id="minus">−</button><input id="count" type="number" min="1" max="999" step="1" inputmode="numeric" value="1" required aria-label="荷物の個数"> 個 <button type="button" class="ghost" id="plus">＋</button></div><p class="small">数字を直接入力することもできます。</p><textarea id="cargo" hidden></textarea></div><h3 class="wide step-heading">⑤ お客様のご連絡先</h3><div class="field"><label for="client">お名前・会社名 *</label><input id="client" required maxlength="150"></div><div class="field"><label for="phone">電話番号 *</label><input id="phone" type="tel" required maxlength="50"></div><div class="field"><label for="email">メールアドレス *</label><input id="email" type="email" required></div><div class="field wide"><label for="message">その他のご相談（受け渡し方法等）</label><textarea id="message"></textarea></div><div class="field wide"><p id="bookingQuote" class="small">概算料金：未選択</p><label><input type="checkbox" id="consent" required> <a href="#privacy">個人情報の取り扱い</a>と、申請は予約確定ではないことを確認しました。</label></div><div class="field wide"><button class="btn" id="submitRequest" type="submit">依頼内容を作成する（送信準備中）</button></div></form><div id="requestPreview" hidden><h3>依頼内容の確認</h3><pre id="requestText" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#eff9fc;padding:14px"></pre><div class="form-actions"><button class="ghost" id="copyRequest">内容をコピー</button><button class="btn" id="sendRequest" type="button" disabled>仮受付を送信する</button></div></div><p class="small status" id="formStatus" role="status"></p></div></div></section><section id="contact"><div class="wrap contact"><h2>お問い合わせ</h2><p>法人・店舗・個人のお客様からの配送のご相談を承ります。</p><p><strong>電話受付 7:00〜21:00 ／ LINE・Web申請 24時間（設定完了後）</strong><br>日曜・祝日休業</p><div class="actions" id="contactLinks"></div><p id="contactStatus" class="note"></p><p>休業日でも翌営業日以降のご依頼をご相談いただけます。</p></div></section><section id="privacy" class="soft"><div class="wrap"><h2>個人情報の取り扱い</h2><p>配送依頼でお預かりする氏名・連絡先・住所等は、見積もり、予約確認、集荷・配達、問い合わせ対応のために使用します。配送に必要な範囲での利用、法令に基づく場合を除き、適切に管理します。外部の地図・予約・通知サービスを利用する場合は、そのサービスへ必要な情報が送信されます。お問い合わせ窓口は上記の連絡先設定後にご案内します。</p><p class="small">※ 仮受付送信後、NOAGEの承認により予約が確定します。正式運用前に実際のデータ管理方法・利用規約をご確認ください。</p></div></section>    </main>
+    <footer>NOAGE（ノアージュ）<br>想いをつなぎ、未来を運ぶ。</footer>
+</body></html>

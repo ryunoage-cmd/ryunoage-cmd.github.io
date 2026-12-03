@@ -1,0 +1,58 @@
+{
+  "version": "2026-12-04",
+  "productionEnabled": false,
+  "plans": [
+    {
+      "id": "omakase",
+      "label": "おまかせ便",
+      "baseYen": 1000,
+      "perKmYen": 100,
+      "recommended": true
+    },
+    {
+      "id": "urgent",
+      "label": "スポット緊急便",
+      "baseYen": 1500,
+      "perKmYen": 100,
+      "recommended": false
+    }
+  ],
+  "shared": {
+    "sameDay": true,
+    "consolidatedByDefault": true,
+    "tollsExtra": true,
+    "urgentTimeSubjectToApproval": true
+  },
+  "availability": {
+    "perPlan": true,
+    "initialStatus": "unknown",
+    "states": {
+      "open": {
+        "symbol": "○",
+        "label": "集荷受付中"
+      },
+      "delivering": {
+        "symbol": "△",
+        "label": "配達中",
+        "requiresNextPickupWindow": true
+      },
+      "adjusting": {
+        "symbol": "×",
+        "label": "次回集荷時間調整中"
+      }
+    },
+    "adminAuthenticated": true,
+    "serverAuthoritative": true
+  },
+  "scheduling": {
+    "pickupWindowPolicy": "pending_confirmation",
+    "deliveryDeadlineOptional": true,
+    "deadlinePerDestination": true,
+    "deadlineStepMinutes": 30
+  },
+  "migration": {
+    "legacyRatesMustNotBeUsedForNewQuotes": true,
+    "preserveExistingBookings": true,
+    "requireServerQuoteValidation": true
+  }
+}

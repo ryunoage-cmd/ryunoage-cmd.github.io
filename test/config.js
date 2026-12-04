@@ -4,6 +4,6 @@ window.NOAGE_CONFIG = {
   lineUrl: '',
   email: '',
   apiBase: 'https://noage-api.ryunoage.workers.dev',
-  slots: ['11:00', '12:30', '14:00', '15:30'],
+  statusRefreshMs: 30000,
   maxDestinations: 8
 };

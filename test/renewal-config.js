@@ -1,0 +1,1 @@
+window.NOAGE_CONFIG={apiBase:'',phone:'',lineUrl:'',email:''};

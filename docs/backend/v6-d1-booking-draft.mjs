@@ -1,6 +1,9 @@
 // D1 staging adapter draft. Caller must authenticate owner, validate input and calculate quote server-side.
 // Never expose this module as a public endpoint without rate limits and authorization.
 export async function insertBooking(db,b) {
+ if(!['omakase','charter'].includes(b.plan)||!Number.isSafeInteger(b.distanceM)||b.distanceM<0)throw Error('invalid server route');
+ const expected=b.plan==='charter'||b.distanceM>=35000?null:1280+Math.round(b.distanceM/10);
+ if(b.quoteYen!==expected)throw Error('server quote mismatch');
  const sql=`INSERT INTO bookings (id,idempotency_key,request_hash,tracking_token_hash,status,plan,distance_m,quote_yen,customer_json,pickup_json,destinations_json,schedule_json,cargo_json,handoff_json,consent_version,consent_at) VALUES (?,?,?,?,'仮受付',?,?,?,?,?,?,?,?,?,?,?)`;
  const values=[b.id,b.idempotencyKey,b.requestHash,b.trackingTokenHash,b.plan,b.distanceM,b.quoteYen,...[b.customer,b.pickup,b.destinations,b.schedule,b.cargo,b.handoff].map(JSON.stringify),b.consentVersion,b.consentAt];
  if(values.length!==15||values.some(v=>v===undefined))throw Error('incomplete booking');

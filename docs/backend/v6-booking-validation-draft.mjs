@@ -14,7 +14,8 @@ export function validateBooking(v,approvedConsentVersion,now=new Date()){
  if(!Number.isSafeInteger(v.cargo?.count)||v.cargo.count<1||v.cargo.count>999)throw Error('invalid count');
  if(!['photo','sign','both'].includes(v.handoff?.method))throw Error('invalid handoff');
  if(typeof v.idempotencyKey!=='string'||! /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v.idempotencyKey))throw Error('invalid key');
- return {idempotencyKey:v.idempotencyKey.toLowerCase(),plan:v.plan,date:v.date,pickup,destinations,pickupWindow,cargo:{name:str(v.cargo.name,200),count:v.cargo.count},handoff:{method:v.handoff.method},customer:{name:str(v.customer?.name,100),phone:str(v.customer?.phone,40)},consentVersion:v.consentVersion};
+ if(!['現金','銀行振込','Square','請求書払い'].includes(v.paymentMethod))throw Error('invalid payment method');
+ return {paymentMethod:v.paymentMethod,idempotencyKey:v.idempotencyKey.toLowerCase(),plan:v.plan,date:v.date,pickup,destinations,pickupWindow,cargo:{name:str(v.cargo.name,200),count:v.cargo.count},handoff:{method:v.handoff.method},customer:{name:str(v.customer?.name,100),phone:str(v.customer?.phone,40)},consentVersion:v.consentVersion};
 }
 export function classifyRetry(existing,requestHash,verifiedOwner){
  if(!existing)return 'new';

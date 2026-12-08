@@ -5,8 +5,14 @@ export async function updateStatus(db,identity,bookingId,target,expectedRevision
  if(!bookingId||!eventId)throw Error('missing identifier');
  const replay=async()=>{const event=await db.prepare('SELECT booking_id,status FROM booking_events WHERE id=?').bind(eventId).first();if(!event)return null;if(event.booking_id!==bookingId||event.status!==target)throw Error('event identifier conflict');const current=await db.prepare('SELECT status,revision FROM bookings WHERE id=?').bind(bookingId).first();if(!current)throw Error('not found');return {replayed:true,status:current.status,revision:current.revision,refreshRequired:true}};
  const prior=await replay();if(prior)return prior;
- const row=await db.prepare('SELECT status,revision FROM bookings WHERE id=?').bind(bookingId).first();
+ const row=await db.prepare('SELECT status,revision,destinations_json,handoff_json FROM bookings WHERE id=?').bind(bookingId).first();
  if(!row)throw Error('not found');
+ if(target==='配達完了'){
+ const expected=JSON.parse(row.destinations_json),handoff=JSON.parse(row.handoff_json),proofs=verifiedProofs?.destinations;
+ if(!Array.isArray(expected)||expected.length<1||expected.length>8||!Array.isArray(proofs)||proofs.length!==expected.length||!['photo','sign','both'].includes(handoff?.method))throw Error('incomplete destination proof');
+ const indexes=new Set();
+ for(const p of proofs){if(!p||!Number.isInteger(p.destinationIndex)||p.destinationIndex<0||p.destinationIndex>=expected.length||indexes.has(p.destinationIndex)||p.method!==handoff.method)throw Error('destination proof mismatch');indexes.add(p.destinationIndex)}
+ }
  const next=validateTransition(row.status,target,{...verifiedProofs,revision:row.revision,expectedRevision});
  // Insert event first, conditional on current revision; update only if that event exists.
  // Unique event ID and transactional batch prevent stale requests from writing history.

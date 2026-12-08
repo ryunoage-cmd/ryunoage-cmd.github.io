@@ -18,6 +18,6 @@ export function privateHeaders() {
 }
 export function requireAdmin(verifiedIdentity) {
   // Caller MUST verify issuer, audience, signature and expiry using trusted server-side configuration.
-  if (!verifiedIdentity || verifiedIdentity.role !== 'admin' || typeof verifiedIdentity.sub !== 'string' || !verifiedIdentity.sub) throw new Error('forbidden');
-  return verifiedIdentity.sub;
+  if (verifiedIdentity?.verified !== true || verifiedIdentity.role !== 'admin' || typeof verifiedIdentity.subject !== 'string' || !verifiedIdentity.subject) throw new Error('forbidden');
+  return verifiedIdentity.subject;
 }

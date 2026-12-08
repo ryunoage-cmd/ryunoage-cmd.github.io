@@ -25,3 +25,25 @@ export function makeAdminClient(fetcher){
 }
 // No localStorage, writes, or automatic retry. Render untrusted values with textContent.
 // Actual Access login, same-origin hosting and iPhone testing remain prerequisites.
+
+// UI controller: clear stale records on failure, ignore superseded responses.
+export function createAdminReadGuard(client,{onState,timeoutMs=15000}={}){
+ if(typeof onState!=='function'||!Number.isFinite(timeoutMs)||timeoutMs<=0)throw Error('invalid options');
+ let generation=0;
+ function invalidate(){generation++;onState({state:'idle',data:null,canWrite:false})}
+ async function load(method,arg){
+  const seq=++generation;let timer;
+  onState({state:'loading',data:null,canWrite:false});
+  try{
+   const data=await Promise.race([Promise.resolve().then(()=>client[method](arg)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),timeoutMs)})]);
+   if(seq!==generation)return;
+   onState({state:'ready',data,canWrite:false,checkedAt:new Date().toISOString()});
+  }catch{
+   if(seq===generation)onState({state:'unavailable',data:null,canWrite:false,message:'最新情報を取得できません。通信と認証を確認し、再読み込みしてください。'});
+  }finally{clearTimeout(timer)}
+ }
+ return {list:arg=>load('list',arg),detail:id=>load('detail',id),invalidate};
+}
+// Bind invalidate to offline, pagehide and logout in the actual UI.
+// Timeout discards the response; it does not abort the underlying read.
+// Writes remain disabled until authenticated revision-checked endpoints are integrated.

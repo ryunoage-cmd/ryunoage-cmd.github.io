@@ -14,3 +14,30 @@ export async function checkStagingHealth(base,fetcher){
 export async function submitBooking(){throw Error('本番受付は停止中です。')}
 // No browser payload is sent or persisted here. Integrate only after server-side validation,
 // owner binding, approved consent, full cargo/payment fields and actual staging API tests.
+
+// In-memory staging transport only. Never auto-resend or persist customer data.
+export function createSubmissionGuard({send,makeKey=()=>crypto.randomUUID()}){
+ let attempt=null,busy=false;
+ return {
+ get state(){return busy?'sending':attempt?.state||'idle'},
+ async submit(input,consentVersion){
+  if(busy)throw Error('送信処理中です。');
+  const fingerprint=JSON.stringify(buildBookingPayload(input,'placeholder',consentVersion));
+  if(attempt&&attempt.fingerprint!==fingerprint)throw Error('前回の受付結果を確認してください。');
+  if(attempt?.state==='accepted')return attempt.result;
+  if(!attempt)attempt={key:makeKey(),fingerprint,state:'unknown'};
+  busy=true;
+  try{
+   const result=await send(buildBookingPayload(input,attempt.key,consentVersion));
+   if(!result||result.accepted!==true||typeof result.bookingId!=='string'||!result.bookingId)throw Error('受付結果未確認');
+   attempt.state='accepted';attempt.result=result;return result;
+  }catch(error){attempt.state='unknown';throw error}
+  finally{busy=false}
+ },
+ // Only a verified server-side reconciliation may release an unresolved key.
+ resetAfterVerifiedResolution(resolution){
+  if(busy||!attempt||resolution?.key!==attempt.key||resolution?.verified!==true||!['notAccepted','accepted'].includes(resolution.outcome))throw Error('受付結果の確認が必要です。');
+  attempt=null;
+ }
+ };
+}

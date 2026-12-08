@@ -31,3 +31,7 @@ OK means file retrieved and, for JS, syntax parsed after removing module declara
 
 ## Operator checkpoint
 Need access to Cloudflare Worker configuration and staging resources. Do not request API tokens in chat. Confirm current bindings and existing deployment before any change. Do not deploy drafts directly.
+
+## Post-audit handoff
+Static patches committed for booking payment/cargo fields, status replay and all-destination proof checks, tracking expiry, Square field mapping, notification retry policy, admin identity and proof authorization, and demo restore flags. These patches have not passed integrated execution tests. Recheck SQL bindings and module contracts against disposable D1 before enabling any route.
+Next operator action: open Workers & Pages and inspect existing Worker names and bindings without editing. First deployment must be the isolated health-only Worker, not the draft router. Verify GET /health (200, bookingEnabled false), GET /unknown (404), POST /health (503). Stop if production bindings appear. Record only nonsecret resource names and test outcomes. No real bookings, LINE sends or payments.

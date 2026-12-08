@@ -1,7 +1,7 @@
 // Browser integration draft; real submissions intentionally disabled.
 export function buildBookingPayload(input,key,consentVersion){
  if(!input||input.consent!==true||!consentVersion||!key)throw Error('missing consent or request key');
- return {idempotencyKey:key,consent:true,consentVersion,plan:input.plan,date:input.date,pickup:input.pickup,destinations:input.destinations,pickupWindow:input.pickupWindow,cargo:input.cargo,handoff:input.handoff,customer:input.customer};
+ return {idempotencyKey:key,consent:true,consentVersion,plan:input.plan,date:input.date,pickup:input.pickup,destinations:input.destinations,pickupWindow:input.pickupWindow,cargo:input.cargo,handoff:input.handoff,customer:input.customer,paymentMethod:input.paymentMethod};
 }
 export async function checkStagingHealth(base,fetcher){
  if(typeof base!=='string'||!/^https:\/\/[a-z0-9.-]+(?::443)?$/i.test(base))throw Error('invalid API origin');

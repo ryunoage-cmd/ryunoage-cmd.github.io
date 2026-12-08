@@ -1,0 +1,11 @@
+{
+  "id": "./admin-v6-demo.html",
+  "name": "NOAGE 配送管理 テスト",
+  "short_name": "NOAGE管理",
+  "start_url": "./admin-v6-demo.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8faf8",
+  "theme_color": "#168d93",
+  "lang": "ja"
+}

@@ -21,9 +21,21 @@ function calculate(){const inputs=rows().map(r=>r.querySelector('.segmentKm'));c
 function renumber(){rows().forEach((r,i)=>{r.querySelector('strong').textContent='納品先 '+(i+1);r.querySelector('button').disabled=rows().length===1});$('addDest').disabled=rows().length>=(c.maxDestinations||8)}
 function changed(){routeVersion++;invalidateAccepted();rows().forEach(r=>r.querySelector('.segmentKm').value='');calculate();$('mapStatus').textContent='住所を変更した場合は距離を再計算してください。';}
 function add(){if(rows().length>=(c.maxDestinations||8))return;const r=document.createElement('div');r.className='dest';r.innerHTML='<div class="dest-title"><strong></strong><button type="button" class="ghost">削除</button></div><div class="form-grid"><div class="field"><label>納品先住所<input class="destinationAddress" maxlength="300" placeholder="都道府県・市区町村・番地"></label></div><div class="field"><label>直前の地点からの一般道距離（km）<input class="segmentKm" type="number" min="0" step="any" inputmode="decimal" placeholder="例：10.5"></label></div></div>';list.append(r);r.querySelector('button').onclick=()=>{if(rows().length>1){r.remove();renumber();changed()}};r.querySelector('.destinationAddress').oninput=changed;r.querySelector('.segmentKm').oninput=()=>{routeVersion++;invalidateAccepted();calculate();$('mapStatus').textContent='手入力の概算です。最終料金は管理者が確認します。'};renumber();changed()}
-$('pickup').oninput=changed;$('estimateService').onchange=()=>{routeVersion++;invalidateAccepted();calculate();$('mapStatus').textContent=quote?'同じ走行距離で料金を再計算しました。住所からの自動見積もりを使う場合は、もう一度距離を取得してください。':'距離を入力するか、住所から距離を取得してください。';};$('addDest').onclick=add;add();
+$('pickup').oninput=changed;$('estimateService').onchange=()=>{routeVersion++;invalidateAccepted();calculate();$('mapStatus').textContent=quote?'同じ走行距離で概算料金を再計算しました。':'走行距離を入力してください。';};$('addDest').onclick=add;add();
 $('mapRoute').onclick=()=>{const a=addresses();if(a.some(x=>!validAddress(x))){$('mapStatus').textContent='すべての住所を入力してください。';return;}const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('origin',a[0]);u.searchParams.set('destination',a.at(-1));u.searchParams.set('travelmode','driving');u.searchParams.set('avoid','highways,tolls');if(a.length>2)u.searchParams.set('waypoints',a.slice(1,-1).join('|'));if(a.length>5)$('mapStatus').textContent='スマホのブラウザでは経由地が省略される場合があります。区間ごとに確認してください。';window.open(u,'_blank','noopener,noreferrer')};
-$('autoDistance').disabled=!c.apiBase;$('mapStatus').textContent=c.apiBase?'':'自動距離取得は接続準備中です。Googleマップと手入力で概算を確認できます。';
+const autoButton=$('autoDistance'),autoLabel=autoButton.textContent;
+autoButton.disabled=true;
+autoButton.textContent='自動取得の利用状況を確認中';
+const manualHint='Googleマップで一般道の距離を確認し、区間ごとに入力してください。';
+$('mapStatus').textContent=manualHint;
+async function checkAutoDistance(){
+ let available=false,timer;
+ try{const state=await Promise.race([api('/health'),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),8000)})]);available=state?.quotesEnabled===true;}catch{}finally{clearTimeout(timer)}
+ autoButton.disabled=!available;
+ autoButton.textContent=available?autoLabel:'距離の自動取得は現在利用できません';
+ if(available&&$('mapStatus').textContent===manualHint)$('mapStatus').textContent='';
+}
+checkAutoDistance();
 $('autoDistance').onclick=async()=>{const a=addresses(), version=++routeVersion, service=val('estimateService');if(a.some(x=>!validAddress(x))){$('mapStatus').textContent='すべての住所を入力してください。';return;}invalidateAccepted();quote=null;displayQuote();$('autoDistance').disabled=true;$('mapStatus').textContent='距離を確認しています…';try{const d=await api('/quote',{addresses:a,service});if(version!==routeVersion)return;if(d.service!==service||!Array.isArray(d.meters)||d.meters.length!==a.length-1||d.meters.some(n=>!Number.isSafeInteger(n)||n<0)||!Number.isFinite(d.km)||!Number.isSafeInteger(d.price)||!Number.isSafeInteger(d.expires)||d.expires<=Date.now()||typeof d.token!=='string'||! /^[0-9a-f]{64}$/.test(d.token))throw Error('Invalid quote');const meters=d.meters.reduce((sum,n)=>sum+n,0);
 if(!Number.isSafeInteger(meters))throw Error('Invalid distance');
 const km=meters/1000,price=fare(service,meters);

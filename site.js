@@ -750,42 +750,63 @@ function playOpening(){
  stage.innerHTML='<video playsinline preload="auto" tabindex="0" aria-label="ノアくんの星のおとどけ　再生"></video><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
  const film=stage.querySelector('video'),skip=stage.querySelector('.noa-skip');
  film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
- let gone=false,serial=0,watchdog,lite=false;
+ let gone=false,serial=0,lite=false,watchdog;
+ const began=performance.now();
+ let lastMove=began,furthest=0,blockedAt=null;
  const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
  function finish(){
   if(gone)return;
-  gone=true;serial++;clearTimeout(watchdog);
+  gone=true;serial++;clearInterval(watchdog);
   window.removeEventListener('pagehide',finish);
-  film.onended=film.onerror=film.onplaying=film.onpause=film.onwaiting=film.ontimeupdate=null;
-  film.pause();film.removeAttribute('src');film.load();
+  document.removeEventListener('visibilitychange',inspect);
+  film.onended=film.onerror=film.onpause=film.onplaying=null;
   stage.close();stage.remove();
+  try{film.pause();film.removeAttribute('src');film.load()}catch{}
   if(current!==1&&current!==12)jump(1,false);
  }
  function fallback(){
   if(gone)return;
-  if(lite){finish();return}
+  // Do not restart the story from the beginning after playback has progressed.
+  if(lite||Math.max(furthest,film.currentTime)>0.25){finish();return}
   lite=true;startMovie(true);
  }
- function watch(){
-  clearTimeout(watchdog);
-  watchdog=setTimeout(()=>{if(!gone&&!film.paused&&!film.ended)fallback()},8000);
+ function blocked(){
+  if(!gone&&film.paused&&!film.ended&&blockedAt===null)blockedAt=performance.now();
+ }
+ function inspect(){
+  if(gone)return;
+  const now=performance.now();
+  if(film.ended||now-began>=35000){finish();return}
+  if(film.currentTime>furthest+0.04){
+   furthest=film.currentTime;lastMove=now;
+   if(!film.paused)blockedAt=null;
+  }
+  if(blockedAt!==null&&film.paused){
+   if(now-blockedAt>=2500)finish();
+   return;
+  }
+  if(now-lastMove>=3500)fallback();
  }
  function startMovie(reload=false){
   if(gone)return;
   const ticket=++serial;
-  if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
-  film.defaultMuted=false;film.muted=false;
-  watch();
+  lastMove=performance.now();blockedAt=null;
   const fail=e=>{
    if(gone||ticket!==serial)return;
-   if(e.name==='NotAllowedError'||e.name==='AbortError'){clearTimeout(watchdog);return}
+   if(e?.name==='NotAllowedError'||e?.name==='AbortError'){blocked();return}
    fallback();
   };
-  try{film.play()?.catch(fail)}catch(e){fail(e)}
+  try{
+   if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
+   film.defaultMuted=false;film.muted=false;
+   film.play()?.catch(fail);
+  }catch(e){fail(e)}
  }
- film.onplaying=film.ontimeupdate=film.onwaiting=()=>{if(!gone&&!film.paused&&!film.ended)watch()};
- film.onpause=()=>{if(film.paused)clearTimeout(watchdog)};
+ film.onplaying=()=>{if(!film.paused)blockedAt=null};
+ film.onpause=blocked;
  film.onerror=()=>{if(film.error)fallback()};
+ watchdog=setInterval(inspect,200);
+ document.addEventListener('visibilitychange',inspect);
  film.onended=finish;skip.onclick=finish;
  stage.addEventListener('click',e=>{
   if(!gone&&!e.target.closest('button')&&!film.ended&&film.paused)startMovie();

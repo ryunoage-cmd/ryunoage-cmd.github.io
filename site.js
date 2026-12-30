@@ -744,43 +744,58 @@ function confirmedRequest(){
 modal.addEventListener('cancel',e=>{if(bookingBusy)e.preventDefault()});
 
 function playOpening(){
- if(bookingBusy)return;
- modalOpen('ノアくんの星のおとどけ',root=>{
-  const video=document.createElement('video');
-  video.controls=true;video.playsInline=true;video.preload='none';
-  video.setAttribute('aria-label','ノアくんの星のおとどけ　星を灯台に届ける20秒の映像');
-  Object.assign(video.style,{display:'block',width:'100%',maxHeight:'62dvh',background:'#08234c',borderRadius:'12px'});
-  video.src=location.pathname.startsWith('/preview/')?'/opening.mp4':'movie/opening.mp4';
-  video.src+='?v=star-nimotsu-03d925e6';root.append(video);
-  const help=addP(root,'音楽が流れます。閉じると元のページに戻ります。');
-  const original=video.src, options=document.createElement('div');
-  const retry=document.createElement('button'), silent=document.createElement('button'), link=document.createElement('a');
-  options.hidden=true;help.setAttribute('role','status');
-  retry.type=silent.type='button';retry.textContent='再試行';silent.textContent='音楽付き軽量版で再生';
-  link.href=original;link.target='_blank';link.rel='noopener noreferrer';link.textContent='別画面で開く';
-  options.append(retry,silent,link);root.append(options);
-  let timer,attempt=0;
-  function assist(){
-   if(!modal.open||video.ended)return;
-   options.hidden=false;help.textContent='再生できない場合は以下をお試しください。閉じても入力内容は残ります。';
-  }
-  function watch(){
-   clearTimeout(timer);const at=video.currentTime;
-   timer=setTimeout(()=>{if(video.currentTime-at<0.25&&(!video.paused||video.readyState<2))assist();else if(!video.ended&&!video.paused)watch()},5000);
-  }
-  function start(src){
-   const token=++attempt;options.hidden=true;
-   help.textContent=src===original?'音楽が流れます。閉じると元のページに戻ります。':'音楽付き軽量版で再生します。';
-   if(token>1){video.src=src;video.load()}
-   video.defaultMuted=false;video.muted=false;video.play()?.catch(()=>{if(token===attempt)assist()});watch();
-  }
-  retry.onclick=()=>start(original);silent.onclick=()=>start(original.replace(/opening\.mp4(?=[?]|$)/,'opening-lite.mp4'));
-  video.onerror=assist;video.onplaying=()=>{options.hidden=true;help.textContent='音楽が流れます。閉じると元のページに戻ります。';watch()};video.onended=()=>{clearTimeout(timer);options.hidden=true;help.textContent='閉じると元のページに戻ります。'};
-  modal.addEventListener('close',()=>{attempt++;clearTimeout(timer);video.onplaying=video.onended=video.onerror=null;video.pause();video.removeAttribute('src');video.load();},{once:true});
-  start(original);
- });
+ if(bookingBusy||modal.open||document.getElementById('noa-stage')||(bookingAttempt&&!bookingAttempt.result))return;
+ const stage=document.createElement('dialog');
+ stage.id='noa-stage';stage.setAttribute('aria-label','ノアくんの星のおとどけ');
+ stage.innerHTML='<video playsinline preload="auto" aria-label="ノアくんの星のおとどけ"></video><div class="noa-start"><button type="button" class="noa-go">▶　音ありで再生</button><div role="status"></div></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
+ const film=stage.querySelector('video'),start=stage.querySelector('.noa-start'),go=stage.querySelector('.noa-go'),skip=stage.querySelector('.noa-skip'),note=stage.querySelector('[role=status]');
+ film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
+ let gone=false,serial=0,watchdog,lite=false;
+ const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
+ function finish(){
+  if(gone)return;
+  gone=true;serial++;clearTimeout(watchdog);
+  window.removeEventListener('pagehide',finish);
+  film.onended=film.onerror=film.onplaying=film.onpause=film.onwaiting=film.ontimeupdate=null;
+  film.pause();film.removeAttribute('src');film.load();
+  stage.close();stage.remove();
+  if(current!==1&&current!==12)jump(1,false);
+ }
+ function prompt(label,info=''){
+  if(gone)return;
+  clearTimeout(watchdog);go.textContent=label;note.textContent=info;start.hidden=false;
+ }
+ function watch(){
+  clearTimeout(watchdog);
+  watchdog=setTimeout(()=>{if(!gone&&!film.ended)prompt('▶　再生をやり直す','読み込みに時間がかかっています。')},8000);
+ }
+ function startMovie(reload=false){
+  if(gone)return;
+  const ticket=++serial;start.hidden=true;
+  if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
+  film.defaultMuted=false;film.muted=false;
+  watch();
+  const fail=e=>{
+   if(gone||ticket!==serial)return;
+   if(e.name==='NotAllowedError')prompt('▶　音ありで再生');
+   else if(!lite){lite=true;startMovie(true)}
+   else prompt('▶　再試行','通信状況を確認してください。');
+  };
+  try{film.play()?.catch(fail)}catch(e){fail(e)}
+ }
+ film.onplaying=()=>{start.hidden=true;watch()};
+ film.ontimeupdate=()=>{if(!film.paused&&!film.ended)watch()};
+ film.onwaiting=watch;
+ film.onpause=()=>{if(!film.ended&&!gone&&!film.error)prompt('▶　続きを再生')};
+ film.onerror=()=>{if(gone)return;if(!lite){lite=true;startMovie(true)}else prompt('▶　再試行','動画を読み込めませんでした。')};
+ film.onended=finish;skip.onclick=finish;
+ go.onclick=()=>{const reload=!!film.error||go.textContent.includes('やり直す');if(reload)lite=!lite;startMovie(reload)};
+ stage.oncancel=e=>{e.preventDefault();finish()};
+ stage.addEventListener('keydown',keys);stage.addEventListener('wheel',e=>e.stopPropagation());
+ for(const e of ['touchstart','touchmove','touchend','pointerdown','pointerup'])stage.addEventListener(e,x=>x.stopPropagation());
+ document.body.append(stage);stage.showModal();skip.blur();
+ window.addEventListener('pagehide',finish,{once:true});startMovie();
 }
-
 function openCatalog(){if(bookingBusy||bookingAttempt&&!bookingAttempt.result)return;modalOpen('ご案内一覧',root=>{addP(root,'配送依頼はトップのボタンから開始してください。');const g=document.createElement('div');g.className='catalog';titles.forEach((t,i)=>{if(i===11&&!d.receiptId)return;const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{modal.close();jump(i+1)};g.append(b)});root.append(g)});}
 function contact(spot=false){spot=spot===true;modalOpen(spot?'優先配送（スポット）のご相談':'お問い合わせ',root=>{if(spot){addP(root,'優先・混載：基本1,480円＋120円/km（税込）。高速道路・駐車場は別途実費。');if(d.km!=='')addP(root,'走行距離 '+d.km+'km／概算 '+quote(d.km,'spot'));addP(root,'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。空き状況と既存予約を確認してから確定します。');if(!estimateOnly)bookBtn(root,'優先配送（スポット）をWebで仮受付する',()=>{modal.close();start('spot')},'searchAction');}addP(root,'電話受付 7:00〜21:00／公式LINE');const g=document.createElement('div');g.className='linkrow';for(const [text,href] of [['048-947-5253','tel:0489475253'],['080-7084-1677','tel:08070841677'],['公式LINE','https://line.me/R/ti/p/@855gknrq']]){const a=document.createElement('a');a.textContent=text;a.href=href;a.rel='noopener noreferrer';g.append(a)}root.append(g);addP(root,'急ぎの配送はお電話でご相談ください。')});}
 let receptionCache=null,receptionPending=false;
@@ -1026,11 +1041,12 @@ window.setInterval?.(verifySelectedPickup,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifySelectedPickup()});
 window.addEventListener('resize',fit);window.addEventListener('focus',()=>refreshReception());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReception()});window.setInterval?.(()=>{if(!document.hidden)refreshReception()},60000);if('ResizeObserver'in window)new ResizeObserver(fit).observe($('viewport'));
 if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(modal.open){modal.style.maxHeight=Math.max(120,window.visualViewport.height-16)+'px';}else modal.style.maxHeight='';});
-const navAllowed=()=>!bookingBusy&&!modal.open&&![11,12,13].includes(current);
+const navAllowed=()=>!document.getElementById("noa-stage")&&!bookingBusy&&!modal.open&&![11,12,13].includes(current);
 $('stage').addEventListener('touchstart',e=>{if(e.touches.length===1)down={x:e.touches[0].clientX,y:e.touches[0].clientY};else down=null},{passive:true});$('stage').addEventListener('touchend',e=>{if(!down||!navAllowed()){down=null;return}const t=e.changedTouches[0],dx=t.clientX-down.x,dy=t.clientY-down.y;down=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){lastMove=Date.now();dx<0?next():back()}},{passive:true});$('stage').addEventListener('click',e=>{if(Date.now()-lastMove<350){e.preventDefault();e.stopImmediatePropagation()}},true);
 $('viewport').addEventListener('wheel',e=>{if(phone?.matches||!navAllowed()||e.ctrlKey)return;e.preventDefault();if(Date.now()-lastMove<700)return;wheelSum+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(wheelSum)>65){lastMove=Date.now();const dir=wheelSum;wheelSum=0;dir>0?next():back()}},{passive:false});
 document.addEventListener('keydown',e=>{if(!navAllowed()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
 
 const pendingKey=pendingReceipt();if(pendingKey){bookingAttempt={recoveredKey:pendingKey,repeatChecked:pendingMatch(pendingKey),result:null};current=11;setTimeout(()=>recoverReceiptOnly(),0);}else restoreReceiptView();
 render();
+if(current===1&&!pendingKey&&!bookingAttempt)playOpening();
 })();

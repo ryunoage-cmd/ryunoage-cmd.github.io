@@ -168,8 +168,5 @@ body:not(.phone) .receiptResult #foot #fold{display:none!important}
 #noa-stage button:focus-visible{outline:3px solid white;outline-offset:3px}
 #noa-stage .noa-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));background:#160716bf;color:white;border:1px solid #ffdc94bf}
 #noa-stage .noa-skip span{color:#ffe29f;font-size:.71em}
-#noa-stage .noa-start{position:absolute;inset:73% 0 auto;display:grid;justify-items:center;text-align:center;gap:4px;font-size:13px;text-shadow:0 2px 4px #000}
-#noa-stage .noa-start[hidden]{display:none}
-#noa-stage .noa-go{color:#451006;background:linear-gradient(#fff5d0,#f0bd62);border:1px solid #fff1c4}
-#noa-stage button:active{transform:scale(.96)}
-@media(max-height:380px){#noa-stage .noa-start{top:70%}#noa-stage button{padding:7px 12px;font-size:13px}}
+#noa-stage video::-webkit-media-controls-start-playback-button{display:none!important}
+@media(max-height:380px){#noa-stage button{padding:7px 12px;font-size:13px}}

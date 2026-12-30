@@ -747,11 +747,10 @@ function playOpening(){
  if(bookingBusy||modal.open||document.getElementById('noa-stage')||(bookingAttempt&&!bookingAttempt.result))return;
  const stage=document.createElement('dialog');
  stage.id='noa-stage';stage.setAttribute('aria-label','ノアくんの星のおとどけ');
- stage.innerHTML='<video playsinline preload="auto" aria-label="ノアくんの星のおとどけ"></video><div class="noa-start"><button type="button" class="noa-go">タップして開幕</button><div role="status"></div></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
- const film=stage.querySelector('video'),start=stage.querySelector('.noa-start'),go=stage.querySelector('.noa-go'),skip=stage.querySelector('.noa-skip'),note=stage.querySelector('[role=status]');
+ stage.innerHTML='<video playsinline preload="auto" tabindex="0" aria-label="ノアくんの星のおとどけ　再生"></video><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
+ const film=stage.querySelector('video'),skip=stage.querySelector('.noa-skip');
  film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
- let gone=false,serial=0,watchdog,lite=false,played=false;
- const invite=()=>prompt(played&&film.currentTime>0.4?"タップで再開":"タップして開幕");
+ let gone=false,serial=0,watchdog,lite=false;
  const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
  function finish(){
   if(gone)return;
@@ -762,39 +761,36 @@ function playOpening(){
   stage.close();stage.remove();
   if(current!==1&&current!==12)jump(1,false);
  }
- function prompt(label,info=''){
+ function fallback(){
   if(gone)return;
-  clearTimeout(watchdog);go.textContent=label;note.textContent=info;start.hidden=false;
+  if(lite){finish();return}
+  lite=true;startMovie(true);
  }
  function watch(){
   clearTimeout(watchdog);
-  watchdog=setTimeout(()=>{if(!gone&&!film.ended)prompt('▶　再生をやり直す','読み込みに時間がかかっています。')},8000);
+  watchdog=setTimeout(()=>{if(!gone&&!film.paused&&!film.ended)fallback()},8000);
  }
  function startMovie(reload=false){
   if(gone)return;
-  const ticket=++serial;start.hidden=true;
-  if(reload||!film.hasAttribute('src')){played=false;film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';}
+  const ticket=++serial;
+  if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
   film.defaultMuted=false;film.muted=false;
   watch();
   const fail=e=>{
    if(gone||ticket!==serial)return;
-   if(e.name==='NotAllowedError'||e.name==='AbortError')invite();
-   else if(!lite){lite=true;startMovie(true)}
-   else prompt('▶　再試行','通信状況を確認してください。');
+   if(e.name==='NotAllowedError'||e.name==='AbortError'){clearTimeout(watchdog);return}
+   fallback();
   };
   try{film.play()?.catch(fail)}catch(e){fail(e)}
  }
- film.onplaying=()=>{if(gone||film.paused)return;played=true;start.hidden=true;watch()};
- film.ontimeupdate=()=>{if(!film.paused&&!film.ended)watch()};
- film.onwaiting=()=>{if(!film.paused&&start.hidden)watch()};
- film.onpause=()=>{if(film.paused&&!film.ended&&!gone&&!film.error)invite()};
- film.onerror=()=>{if(gone)return;if(!lite){lite=true;startMovie(true)}else prompt('▶　再試行','動画を読み込めませんでした。')};
+ film.onplaying=film.ontimeupdate=film.onwaiting=()=>{if(!gone&&!film.paused&&!film.ended)watch()};
+ film.onpause=()=>{if(film.paused)clearTimeout(watchdog)};
+ film.onerror=()=>{if(film.error)fallback()};
  film.onended=finish;skip.onclick=finish;
- go.onclick=()=>{const reload=!!film.error||go.textContent.includes('やり直す');if(reload)lite=!lite;startMovie(reload)};
  stage.addEventListener('click',e=>{
-  if(gone||e.target.closest('button')||film.ended||!film.paused)return;
-  if(!start.hidden)go.click();else startMovie();
+  if(!gone&&!e.target.closest('button')&&!film.ended&&film.paused)startMovie();
  });
+ film.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(film.paused)startMovie()}};
  stage.oncancel=e=>{e.preventDefault();finish()};
  stage.addEventListener('keydown',keys);stage.addEventListener('wheel',e=>e.stopPropagation());
  for(const e of ['touchstart','touchmove','touchend','pointerdown','pointerup'])stage.addEventListener(e,x=>x.stopPropagation());

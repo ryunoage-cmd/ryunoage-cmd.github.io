@@ -18,10 +18,25 @@ const api={steps,tokenFromHash,normalize,load,loadStopProof};if(typeof module!==
 const $=id=>document.getElementById(id);let busy=false,reportBusy=false,stopCards=[];const token=tokenFromHash(location.hash);
 function setText(id,value){$(id).textContent=value??'—';}function jst(v){const d=new Date(v);return v&&!Number.isNaN(+d)?new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'}).format(d):'—';}
 function stopEl(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
-async function revealStop(card){if(card.loaded)return;if(card.loading)return card.loading;card.button.disabled=true;card.message.textContent='取得中…';card.loading=(async()=>{try{const p=await loadStopProof(token,card.index);for(const [kind,label] of [['photo','お届け時の荷姿写真'],['signature','受取サイン']])if(p[kind]){const img=stopEl('img');img.alt=label;img.src=p[kind];card.body.append(img);}card.loaded=true;card.button.hidden=true;card.message.textContent='';}catch(e){card.message.textContent=e.message;throw e;}finally{card.button.disabled=false;card.loading=null;}})();return card.loading;}
-function drawStops(stops){stopCards=[];$('stopList').replaceChildren();$('multiProof').hidden=!stops;if(!stops)return;for(const s of stops){const article=stopEl('article');article.className='stopProof';article.append(stopEl('strong','納品先 '+(s.index+1)+' ／ '+(s.completed?'お届け完了':'未完了')));if(s.completed){article.append(stopEl('p',s.recipient+' ／ '+jst(s.deliveredAt)));const button=stopEl('button','写真・サインを表示'),message=stopEl('p',''),body=stopEl('div');message.setAttribute('role','status');const card={index:s.index,button,message,body,loaded:false,loading:null};stopCards.push(card);button.onclick=()=>revealStop(card).catch(()=>{});article.append(button,message,body);}$('stopList').append(article);}}
-function draw(r){$('result').hidden=false;$('cancelledNotice').hidden=!r.cancelled;$('steps').hidden=!!r.cancelled;$('steps').replaceChildren(...steps.map((s,i)=>{const li=document.createElement('li');li.textContent=s;if(i<=r.step)li.className=i===r.step?'current':'done';if(i===r.step)li.setAttribute('aria-current','step');return li;}));setText('id',r.id);setText('requested',jst(r.requestedAt));setText('date',r.deliveryDate);setText('recipient',r.recipient);setText('delivered',jst(r.deliveredAt));setText('payment',({paid:'入金確認済み',unpaid:'未入金',unrecorded:'未確認'})[r.payment]+(r.bankDue&&r.payment!=='paid'?' ／ 入金期限 '+r.bankDue:''));setText('amount',r.amount===null?'未確定':r.amount.toLocaleString('ja-JP')+'円');const bill=r.bill;$('billDetails').hidden=!bill;const yen=n=>n.toLocaleString('ja-JP')+'円';if(bill){for(const [id,value] of Object.entries({billFare:bill.fare,billWait:bill.waitFee,billToll:bill.toll,billTotal:bill.total,billPrepaid:bill.prepaid,billBalance:bill.balance}))setText(id,yen(value));if(Number.isSafeInteger(bill.roadToll)&&bill.roadToll>=0&&Number.isSafeInteger(bill.parking)&&bill.parking>=0&&bill.roadToll+bill.parking===bill.toll)setText('billToll',yen(bill.toll)+'（高速 '+yen(bill.roadToll)+'・駐車場 '+yen(bill.parking)+'）');$('billPaidNote').hidden=r.payment!=='paid';}const pay=$('payLink');pay.hidden=!r.paymentLink;if(r.paymentLink)pay.href=r.paymentLink;else pay.removeAttribute('href');$('proof').hidden=r.step!==5||!!r.stops;drawStops(r.stops);for(const k of ['photo','signature']){const img=$(k);img.hidden=!r[k];if(r[k])img.src=r[k];else img.removeAttribute('src');}$('report').hidden=r.step!==5;}
-let refreshPending=false, openedCheckout=false;
+async function revealStop(card){if(card.loaded)return;if(card.loading)return card.loading;card.button.disabled=true;card.message.textContent='取得中…';card.loading=(async()=>{try{const p=await loadStopProof(token,card.index);if(!currentLink())return;for(const [kind,label] of [['photo','お届け時の荷姿写真'],['signature','受取サイン']])if(p[kind]){const img=stopEl('img');img.alt=label;img.src=p[kind];card.body.append(img);}card.loaded=true;card.button.hidden=true;card.message.textContent='';}catch(e){card.message.textContent=e.message;throw e;}finally{card.button.disabled=false;card.loading=null;}})();return card.loading;}
+function drawStops(stops){stopCards=[];$('stopList').replaceChildren();$('multiProof').hidden=!stops;if(!stops)return;for(const s of stops){const article=stopEl('article');article.className='stopProof';article.setAttribute('data-receipt',$('id').textContent);article.append(stopEl('strong','納品先 '+(s.index+1)+' ／ '+(s.completed?'お届け完了':'未完了')));if(s.completed){article.append(stopEl('p',s.recipient+' ／ '+jst(s.deliveredAt)));const button=stopEl('button','写真・サインを表示'),message=stopEl('p',''),body=stopEl('div');message.setAttribute('role','status');const card={index:s.index,button,message,body,loaded:false,loading:null};stopCards.push(card);button.onclick=()=>revealStop(card).catch(()=>{});article.append(button,message,body);}$('stopList').append(article);}}
+function draw(r){if(r.cancelled)r={...r,stops:null,recipient:null,deliveredAt:null,photo:null,signature:null,paymentLink:null};$('result').hidden=false;$('cancelledNotice').hidden=!r.cancelled;$('steps').hidden=!!r.cancelled;$('steps').replaceChildren(...steps.map((s,i)=>{const li=document.createElement('li');li.textContent=s;if(i<=r.step)li.className=i===r.step?'current':'done';if(i===r.step)li.setAttribute('aria-current','step');return li;}));setText('id',r.id);setText('requested',jst(r.requestedAt));setText('date',r.deliveryDate);setText('recipient',r.recipient);setText('delivered',jst(r.deliveredAt));setText('payment',({paid:'入金確認済み',unpaid:'未入金',unrecorded:'未確認'})[r.payment]+(r.bankDue&&r.payment!=='paid'?' ／ 入金期限 '+r.bankDue:''));setText('amount',r.amount===null?'未確定':r.amount.toLocaleString('ja-JP')+'円');const bill=r.bill;$('billDetails').hidden=!bill;const yen=n=>n.toLocaleString('ja-JP')+'円';if(bill){for(const [id,value] of Object.entries({billFare:bill.fare,billWait:bill.waitFee,billToll:bill.toll,billTotal:bill.total,billPrepaid:bill.prepaid,billBalance:bill.balance}))setText(id,yen(value));if(Number.isSafeInteger(bill.roadToll)&&bill.roadToll>=0&&Number.isSafeInteger(bill.parking)&&bill.parking>=0&&bill.roadToll+bill.parking===bill.toll)setText('billToll',yen(bill.toll)+'（高速 '+yen(bill.roadToll)+'・駐車場 '+yen(bill.parking)+'）');$('billPaidNote').hidden=r.payment!=='paid';}const pay=$('payLink');pay.hidden=!r.paymentLink;if(r.paymentLink)pay.href=r.paymentLink;else pay.removeAttribute('href');$('proof').hidden=!!r.cancelled||r.step!==5||!!r.stops;drawStops(r.stops);for(const k of ['photo','signature']){const img=$(k);img.hidden=!r[k];if(r[k])img.src=r[k];else img.removeAttribute('src');}$('report').hidden=!!r.cancelled||r.step!==5;}
+let refreshPending=false, openedCheckout=false, switching=false;
+function currentLink(){
+ if(switching)return false;
+ if(token===tokenFromHash(location.hash))return true;
+ switching=true;
+ hideCheckout();
+ $('result').hidden=true;
+ $('refresh').disabled=$('report').disabled=true;
+ $('stopList').replaceChildren();
+ for(const id of ['photo','signature'])$(id).removeAttribute('src');
+ setText('message','配送状況を切り替えています…');
+ location.reload();
+ return false;
+}
+window.addEventListener('hashchange',currentLink);
+window.addEventListener('popstate',currentLink);
 function hideCheckout(){
  const a=$('payLink');a.hidden=true;a.removeAttribute('href');
 }
@@ -31,14 +46,15 @@ function recheck(){
  return refresh();
 }
 async function refresh(){
- if(busy||reportBusy)return;
+ if(!currentLink()||busy||reportBusy)return;
  busy=true;refreshPending=false;hideCheckout();$('refresh').disabled=true;setText('message','確認中…');
  try{
   const r=await load(token);
+  if(!currentLink())return;
   if(document.hidden||refreshPending){refreshPending=true;return}
   draw(r);
   if(r.payment==='paid')openedCheckout=false;
-  if(r.payment==='unpaid'&&r.step===5&&!r.paymentLink&&r.amount===null) setText('message','お支払い金額を確認できません。お支払い前にお問い合わせください。');
+  if(!r.cancelled&&r.payment==='unpaid'&&r.step===5&&!r.paymentLink&&r.amount===null) setText('message','お支払い金額を確認できません。お支払い前にお問い合わせください。');
   else if(openedCheckout&&r.payment!=='paid')setText('message','入金の反映を確認できていません。決済済みの場合は再度支払わず、時間をおいて最新の状況をご確認ください。');
   else setText('message','最新の配送状況を取得しました。');
  }catch(e){hideCheckout();$('result').hidden=true;setText('message',e.message||'通信に失敗しました。');}
@@ -46,7 +62,7 @@ async function refresh(){
 }
 if(token){
  $('payLink').addEventListener('click',e=>{
-  if(busy||reportBusy||$('payLink').hidden){e.preventDefault();return}
+  if(!currentLink()||busy||reportBusy||$('payLink').hidden){e.preventDefault();return}
   if(openedCheckout&&!window.confirm('すでにお支払いの場合は再度決済しないでください。前回の決済を完了していない場合のみ、支払い画面を開きますか？')){e.preventDefault();return}
   openedCheckout=true;
   setText('message','決済後は入金反映まで少し時間がかかります。再度のお支払いはお控えください。');
@@ -58,5 +74,30 @@ if(token){
  window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
  window.addEventListener('focus',()=>{if(openedCheckout&&!busy&&!reportBusy&&!document.hidden)recheck()});
 }
-$('refresh').addEventListener('click',refresh);$('report').addEventListener('click',async()=>{if(reportBusy||busy)return;reportBusy=true;$('report').disabled=true;$('refresh').disabled=true;try{for(const card of stopCards)await revealStop(card);window.print();}catch{setText('message','受領記録を取得できませんでした。もう一度お試しください。');}finally{reportBusy=false;$('report').disabled=false;$('refresh').disabled=false;if(refreshPending)recheck();}});if(token)refresh();else{setText('message','NOAGEから届いた配送状況確認用の専用URLを開いてください。');$('refresh').disabled=true;}
+$('refresh').addEventListener('click',refresh);
+$('report').addEventListener('click',async()=>{
+ if(!currentLink()||reportBusy||busy||$('result').hidden||$('report').hidden)return;
+ reportBusy=true;
+ $('report').disabled=$('refresh').disabled=true;
+ const previous=$('message').textContent;
+ setText('message','受領記録を確認しています…');
+ try{
+  for(const card of stopCards){
+   if(!currentLink()||refreshPending||document.hidden)return;
+   await revealStop(card);
+  }
+  const images=$('result').querySelectorAll('#proof:not([hidden]) img:not([hidden]), #stopList img');
+  await Promise.all(Array.from(images,img=>img.decode()));
+  if(!currentLink()||refreshPending||document.hidden)return;
+  setText('message',previous);
+  window.print();
+ }catch{
+  setText('message','受領記録を取得できませんでした。最新の状況を確認してからもう一度お試しください。');
+ }finally{
+  reportBusy=false;
+  $('report').disabled=$('refresh').disabled=switching;
+  if(refreshPending&&!switching)recheck();
+ }
+});
+if(token)refresh();else{setText('message','NOAGEから届いた配送状況確認用の専用URLを開いてください。');$('refresh').disabled=true;}
 })(typeof globalThis!=='undefined'?globalThis:this);

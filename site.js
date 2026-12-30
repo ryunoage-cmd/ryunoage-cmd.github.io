@@ -92,7 +92,7 @@ function jump(n,remember=true){
  const ticket=++navigationVersion;
  if(n>=4&&n<=11&&(estimateOnly||current<4||current>11)&&!(n===11&&bookingAttempt&&!bookingAttempt.result)&&!bookingBusy){
   if(estimateOnly)return showBookingHelp(false,n,remember);
-  const age=receptionCache?Date.now()-receptionCache.at:Infinity;
+  const age=receptionCache?.day===dateJP()?Date.now()-receptionCache.at:Infinity;
   if(age<0||age>=30000||!receptionCache){
    say('受付状況を確認しています…');
    return refreshReception(true).then(()=>{
@@ -743,113 +743,72 @@ function confirmedRequest(){
 }
 modal.addEventListener('cancel',e=>{if(bookingBusy)e.preventDefault()});
 
-function playOpening(){
+function playOpening(waitForTap=false){
  if(bookingBusy||modal.open||document.getElementById('noa-stage')||(bookingAttempt&&!bookingAttempt.result))return;
  const stage=document.createElement('dialog');
  stage.id='noa-stage';stage.setAttribute('aria-label','ノアくんの星のおとどけ');
- stage.innerHTML='<video playsinline preload="auto" tabindex="0" aria-label="ノアくんの星のおとどけ　再生"></video><div class="noa-curtain" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
- const film=stage.querySelector('video'),skip=stage.querySelector('.noa-skip');
- film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
- let gone=false,serial=0,lite=false,watchdog;
- let began=performance.now();
- let lastMove=began,furthest=0,blockedAt=null;
+ stage.innerHTML='<video playsinline preload="auto" aria-label="ノアくんの星のおとどけ"></video><div class="noa-start"><button type="button" class="noa-go"><span>タップしてください</span></button><div role="status"></div></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
+ const film=stage.querySelector('video'),start=stage.querySelector('.noa-start'),go=stage.querySelector('.noa-go'),skip=stage.querySelector('.noa-skip'),note=stage.querySelector('[role=status]');
+ film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png?v=96';
+ let gone=false,serial=0,watchdog,lite=false;
  const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
  function finish(){
   if(gone)return;
-  gone=true;serial++;clearInterval(watchdog);
+  gone=true;serial++;clearTimeout(watchdog);
   window.removeEventListener('pagehide',finish);
-  document.removeEventListener('visibilitychange',inspect);
-  film.onended=film.onerror=film.onpause=film.onplaying=null;
+  film.onended=film.onerror=film.onplaying=film.onpause=film.onwaiting=film.ontimeupdate=null;
+  film.pause();film.removeAttribute('src');film.load();
   stage.close();stage.remove();
-  try{film.pause();film.removeAttribute('src');film.load()}catch{}
   if(current!==1&&current!==12)jump(1,false);
  }
- function fallback(){
+ function prompt(label,info=''){
   if(gone)return;
-  // Do not restart the story from the beginning after playback has progressed.
-  if(lite||Math.max(furthest,film.currentTime)>0.25){finish();return}
-  lite=true;startMovie(true);
+  clearTimeout(watchdog);go.firstElementChild.textContent=label;note.textContent=info;start.hidden=false;
  }
- function blocked(){
-  if(gone||!film.paused||film.ended||film.error||blockedAt!==null)return;
-  blockedAt=performance.now();
-  if(furthest===0&&film.currentTime<0.05)stage.classList.add('await-gesture');
+ function watch(){
+  clearTimeout(watchdog);
+  watchdog=setTimeout(()=>{if(!gone&&!film.ended)prompt('▶　再生をやり直す','読み込みに時間がかかっています。')},8000);
  }
- function inspect(){
+ function startMovie(reload=false){
   if(gone)return;
-  const now=performance.now();
-  if(film.ended){finish();return}
-  if(document.hidden)return;
-  if(blockedAt!==null&&film.paused)return;
-  if(now-began>=40000){finish();return}
-  if(film.currentTime>furthest+0.04){
-   furthest=film.currentTime;lastMove=now;
-   if(!film.paused)blockedAt=null;
-  }
-
-  if(now-lastMove>=6500){
-   fallback();
-  }
- }
- function startMovie(reload=false,quiet=false){
-  if(gone)return;
-  const ticket=++serial;
-  lastMove=performance.now();
-  if(blockedAt!==null)began+=lastMove-blockedAt;
-  blockedAt=null;
+  const ticket=++serial;start.hidden=true;
+  if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=96':'movie/opening.mp4?v=96';
+  film.defaultMuted=false;film.muted=false;
+  watch();
   const fail=e=>{
    if(gone||ticket!==serial)return;
-   if(e?.name==='NotAllowedError'||e?.name==='AbortError'){
-    if(!quiet&&film.paused&&!film.ended&&!document.hidden){startMovie(false,true);return}
-    blocked();return
-   }
-   fallback();
+   if(e.name==='NotAllowedError')prompt('タップしてください');
+   else if(!lite){lite=true;startMovie(true)}
+   else prompt('▶　再試行','通信状況を確認してください。');
   };
-  try{
-   if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
-   film.defaultMuted=quiet;film.muted=quiet;
-   film.play()?.catch(fail);
-  }catch(e){fail(e)}
+  try{film.play()?.catch(fail)}catch(e){fail(e)}
  }
- film.onplaying=()=>{
-  if(gone||film.paused)return;
-  if(blockedAt!==null)began+=performance.now()-blockedAt;
-  blockedAt=null;stage.classList.remove('await-gesture');
- };
- film.onpause=()=>{
-  if(gone||!film.paused||film.ended||film.error)return;
-  if(!film.muted&&!document.hidden&&!furthest&&film.currentTime<0.05){startMovie(false,true);return}
-  blocked();
- };
- film.onerror=()=>{if(film.error)fallback()};
- watchdog=setInterval(inspect,200);
- document.addEventListener('visibilitychange',inspect);
+ film.onplaying=()=>{start.hidden=true;watch()};
+ film.ontimeupdate=()=>{if(!film.paused&&!film.ended)watch()};
+ film.onwaiting=watch;
+ film.onpause=()=>{if(!film.ended&&!gone&&!film.error)prompt('▶　続きを再生')};
+ film.onerror=()=>{if(gone)return;if(!lite){lite=true;startMovie(true)}else prompt('▶　再試行','動画を読み込めませんでした。')};
  film.onended=finish;skip.onclick=finish;
- stage.style.cursor='pointer';
- function enableSound(e){
-  if(gone||film.ended||e.target.closest('button'))return;
-  if(film.paused||film.muted)startMovie(false,false);
- }
- stage.addEventListener('click',enableSound);
- stage.addEventListener('touchend',e=>{
-  if(e.touches.length===0&&!e.target.closest('button')){
-   if(e.cancelable)e.preventDefault();
-   enableSound(e);
-  }
- },{passive:false});
- film.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enableSound(e)}};
+ go.onclick=()=>{if(start.hidden)return;const reload=!!film.error||go.textContent.includes('やり直す');if(reload)lite=!lite;startMovie(reload)};
  stage.oncancel=e=>{e.preventDefault();finish()};
  stage.addEventListener('keydown',keys);stage.addEventListener('wheel',e=>e.stopPropagation());
  for(const e of ['touchstart','touchmove','touchend','pointerdown','pointerup'])stage.addEventListener(e,x=>x.stopPropagation());
  document.body.append(stage);stage.showModal();skip.blur();
- window.addEventListener('pagehide',finish,{once:true});startMovie();
+ window.addEventListener('pagehide',finish,{once:true});if(waitForTap!==true)startMovie();
 }
 function openCatalog(){if(bookingBusy||bookingAttempt&&!bookingAttempt.result)return;modalOpen('ご案内一覧',root=>{addP(root,'配送依頼はトップのボタンから開始してください。');const g=document.createElement('div');g.className='catalog';titles.forEach((t,i)=>{if(i===11&&!d.receiptId)return;const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{modal.close();jump(i+1)};g.append(b)});root.append(g)});}
 function contact(spot=false){spot=spot===true;modalOpen(spot?'優先配送（スポット）のご相談':'お問い合わせ',root=>{if(spot){addP(root,'優先・混載：基本1,480円＋120円/km（税込）。高速道路・駐車場は別途実費。');if(d.km!=='')addP(root,'走行距離 '+d.km+'km／概算 '+quote(d.km,'spot'));addP(root,'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。空き状況と既存予約を確認してから確定します。');if(!estimateOnly)bookBtn(root,'優先配送（スポット）をWebで仮受付する',()=>{modal.close();start('spot')},'searchAction');}addP(root,'電話受付 7:00〜21:00／公式LINE');const g=document.createElement('div');g.className='linkrow';for(const [text,href] of [['048-947-5253','tel:0489475253'],['080-7084-1677','tel:08070841677'],['公式LINE','https://line.me/R/ti/p/@855gknrq']]){const a=document.createElement('a');a.textContent=text;a.href=href;a.rel='noopener noreferrer';g.append(a)}root.append(g);addP(root,'急ぎの配送はお電話でご相談ください。')});}
 let receptionCache=null,receptionPending=false;
+let receptionTimer;
+function planReceptionChange(){
+ clearTimeout(receptionTimer);
+ const today=dateJP(),now=Date.now(),cutoff=Date.parse(today+'T15:50:00+09:00');
+ const next=now<cutoff?cutoff:Date.parse(today+'T00:00:00+09:00')+86400000;
+ receptionTimer=setTimeout(()=>{if(current===1&&!document.hidden)refreshReception()},Math.max(50,next-now+25));
+}
 function updateReception(){
  const el=$('todayReception');if(!el||current!==1)return;
- const status=estimateOnly?{bookingEnabled:false}:receptionCache?.value;
+ const status=estimateOnly?{bookingEnabled:false}:receptionCache?.day===dateJP()?receptionCache.value:null;
  if(status?.bookingEnabled&&Date.now()>=Date.parse(dateJP()+'T15:50:00+09:00')){
   el.className='todayReception stop';el.textContent='× 本日の集荷受付は終了';return;
  }
@@ -860,13 +819,15 @@ function refreshReception(forEntry=false){
  if(current!==1&&!forEntry)return;
  updateReception();
  if(estimateOnly)return Promise.resolve();
+ if(current===1)planReceptionChange();
  if(receptionPending)return receptionPending;
- const age=receptionCache?Date.now()-receptionCache.at:Infinity;
+ const age=receptionCache?.day===dateJP()?Date.now()-receptionCache.at:Infinity;
  if(age>=0&&age<30000)return Promise.resolve();
- receptionPending=Promise.resolve().then(()=>window.NOAGEBooking.create().reception(dateJP()))
-  .then(value=>{if(typeof value?.bookingEnabled!=='boolean')throw Error();receptionCache={at:Date.now(),value}})
-  .catch(()=>{receptionCache={at:Date.now(),value:{error:true}}})
-  .finally(()=>{receptionPending=false;updateReception()});
+ const day=dateJP();
+ receptionPending=Promise.resolve().then(()=>window.NOAGEBooking.create().reception(day))
+  .then(value=>{if(typeof value?.bookingEnabled!=='boolean')throw Error();receptionCache={day,at:Date.now(),value}})
+  .catch(()=>{receptionCache={day,at:Date.now(),value:{error:true}}})
+  .finally(()=>{receptionPending=false;if(day!==dateJP()){receptionCache=null;return refreshReception(true)}updateReception()});
  return receptionPending;
 }
 let onlineAvailable=false,onlineCheckedAt=0,onlineChecking=false;
@@ -1096,5 +1057,5 @@ document.addEventListener('keydown',e=>{if(!navAllowed()||/INPUT|TEXTAREA|SELECT
 
 const pendingKey=pendingReceipt();if(pendingKey){bookingAttempt={recoveredKey:pendingKey,repeatChecked:pendingMatch(pendingKey),result:null};current=11;setTimeout(()=>recoverReceiptOnly(),0);}else restoreReceiptView();
 render();
-if(current===1&&!pendingKey&&!bookingAttempt)playOpening();
+if(current===1&&!pendingKey&&!bookingAttempt)playOpening(true);
 })();

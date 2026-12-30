@@ -747,11 +747,11 @@ function playOpening(){
  if(bookingBusy||modal.open||document.getElementById('noa-stage')||(bookingAttempt&&!bookingAttempt.result))return;
  const stage=document.createElement('dialog');
  stage.id='noa-stage';stage.setAttribute('aria-label','ノアくんの星のおとどけ');
- stage.innerHTML='<video playsinline preload="auto" tabindex="0" aria-label="ノアくんの星のおとどけ　再生"></video><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
+ stage.innerHTML='<video playsinline preload="auto" tabindex="0" aria-label="ノアくんの星のおとどけ　再生"></video><div class="noa-curtain" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
  const film=stage.querySelector('video'),skip=stage.querySelector('.noa-skip');
  film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
  let gone=false,serial=0,lite=false,watchdog;
- const began=performance.now();
+ let began=performance.now();
  let lastMove=began,furthest=0,blockedAt=null;
  const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
  function finish(){
@@ -771,26 +771,32 @@ function playOpening(){
   lite=true;startMovie(true);
  }
  function blocked(){
-  if(!gone&&film.paused&&!film.ended&&blockedAt===null)blockedAt=performance.now();
+  if(gone||!film.paused||film.ended||film.error||blockedAt!==null)return;
+  blockedAt=performance.now();
+  if(furthest===0&&film.currentTime<0.05)stage.classList.add('await-gesture');
  }
  function inspect(){
   if(gone)return;
   const now=performance.now();
-  if(film.ended||now-began>=35000){finish();return}
+  if(film.ended){finish();return}
+  if(document.hidden)return;
+  if(blockedAt!==null&&film.paused)return;
+  if(now-began>=40000){finish();return}
   if(film.currentTime>furthest+0.04){
    furthest=film.currentTime;lastMove=now;
    if(!film.paused)blockedAt=null;
   }
-  if(blockedAt!==null&&film.paused){
-   if(now-blockedAt>=2500)finish();
-   return;
+
+  if(now-lastMove>=6500){
+   fallback();
   }
-  if(now-lastMove>=3500)fallback();
  }
  function startMovie(reload=false){
   if(gone)return;
   const ticket=++serial;
-  lastMove=performance.now();blockedAt=null;
+  lastMove=performance.now();
+  if(blockedAt!==null)began+=lastMove-blockedAt;
+  blockedAt=null;
   const fail=e=>{
    if(gone||ticket!==serial)return;
    if(e?.name==='NotAllowedError'||e?.name==='AbortError'){blocked();return}
@@ -802,12 +808,17 @@ function playOpening(){
    film.play()?.catch(fail);
   }catch(e){fail(e)}
  }
- film.onplaying=()=>{if(!film.paused)blockedAt=null};
+ film.onplaying=()=>{
+  if(gone||film.paused)return;
+  if(blockedAt!==null)began+=performance.now()-blockedAt;
+  blockedAt=null;stage.classList.remove('await-gesture');
+ };
  film.onpause=blocked;
  film.onerror=()=>{if(film.error)fallback()};
  watchdog=setInterval(inspect,200);
  document.addEventListener('visibilitychange',inspect);
  film.onended=finish;skip.onclick=finish;
+ stage.style.cursor='pointer';
  stage.addEventListener('click',e=>{
   if(!gone&&!e.target.closest('button')&&!film.ended&&film.paused)startMovie();
  });

@@ -747,10 +747,11 @@ function playOpening(){
  if(bookingBusy||modal.open||document.getElementById('noa-stage')||(bookingAttempt&&!bookingAttempt.result))return;
  const stage=document.createElement('dialog');
  stage.id='noa-stage';stage.setAttribute('aria-label','ノアくんの星のおとどけ');
- stage.innerHTML='<video playsinline preload="auto" aria-label="ノアくんの星のおとどけ"></video><div class="noa-start"><button type="button" class="noa-go">▶　音ありで再生</button><div role="status"></div></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
+ stage.innerHTML='<video playsinline preload="auto" aria-label="ノアくんの星のおとどけ"></video><div class="noa-start"><button type="button" class="noa-go">タップして開幕</button><div role="status"></div></div><button type="button" class="noa-skip">スキップ <span aria-hidden="true">▶▶</span></button>';
  const film=stage.querySelector('video'),start=stage.querySelector('.noa-start'),go=stage.querySelector('.noa-go'),skip=stage.querySelector('.noa-skip'),note=stage.querySelector('[role=status]');
  film.playsInline=true;film.disablePictureInPicture=true;film.poster='movie/curtain.png';
- let gone=false,serial=0,watchdog,lite=false;
+ let gone=false,serial=0,watchdog,lite=false,played=false;
+ const invite=()=>prompt(played&&film.currentTime>0.4?"タップで再開":"タップして開幕");
  const keys=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();finish()}};
  function finish(){
   if(gone)return;
@@ -772,24 +773,28 @@ function playOpening(){
  function startMovie(reload=false){
   if(gone)return;
   const ticket=++serial;start.hidden=true;
-  if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
+  if(reload||!film.hasAttribute('src')){played=false;film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';}
   film.defaultMuted=false;film.muted=false;
   watch();
   const fail=e=>{
    if(gone||ticket!==serial)return;
-   if(e.name==='NotAllowedError')prompt('▶　音ありで再生');
+   if(e.name==='NotAllowedError'||e.name==='AbortError')invite();
    else if(!lite){lite=true;startMovie(true)}
    else prompt('▶　再試行','通信状況を確認してください。');
   };
   try{film.play()?.catch(fail)}catch(e){fail(e)}
  }
- film.onplaying=()=>{start.hidden=true;watch()};
+ film.onplaying=()=>{if(gone||film.paused)return;played=true;start.hidden=true;watch()};
  film.ontimeupdate=()=>{if(!film.paused&&!film.ended)watch()};
- film.onwaiting=watch;
- film.onpause=()=>{if(!film.ended&&!gone&&!film.error)prompt('▶　続きを再生')};
+ film.onwaiting=()=>{if(!film.paused&&start.hidden)watch()};
+ film.onpause=()=>{if(film.paused&&!film.ended&&!gone&&!film.error)invite()};
  film.onerror=()=>{if(gone)return;if(!lite){lite=true;startMovie(true)}else prompt('▶　再試行','動画を読み込めませんでした。')};
  film.onended=finish;skip.onclick=finish;
  go.onclick=()=>{const reload=!!film.error||go.textContent.includes('やり直す');if(reload)lite=!lite;startMovie(reload)};
+ stage.addEventListener('click',e=>{
+  if(gone||e.target.closest('button')||film.ended||!film.paused)return;
+  if(!start.hidden)go.click();else startMovie();
+ });
  stage.oncancel=e=>{e.preventDefault();finish()};
  stage.addEventListener('keydown',keys);stage.addEventListener('wheel',e=>e.stopPropagation());
  for(const e of ['touchstart','touchmove','touchend','pointerdown','pointerup'])stage.addEventListener(e,x=>x.stopPropagation());

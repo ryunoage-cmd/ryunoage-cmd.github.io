@@ -791,7 +791,7 @@ function playOpening(){
    fallback();
   }
  }
- function startMovie(reload=false){
+ function startMovie(reload=false,quiet=false){
   if(gone)return;
   const ticket=++serial;
   lastMove=performance.now();
@@ -799,12 +799,15 @@ function playOpening(){
   blockedAt=null;
   const fail=e=>{
    if(gone||ticket!==serial)return;
-   if(e?.name==='NotAllowedError'||e?.name==='AbortError'){blocked();return}
+   if(e?.name==='NotAllowedError'||e?.name==='AbortError'){
+    if(!quiet&&film.paused&&!film.ended&&!document.hidden){startMovie(false,true);return}
+    blocked();return
+   }
    fallback();
   };
   try{
    if(reload||!film.hasAttribute('src'))film.src=lite?'movie/opening-lite.mp4?v=88':'movie/opening.mp4?v=88';
-   film.defaultMuted=false;film.muted=false;
+   film.defaultMuted=quiet;film.muted=quiet;
    film.play()?.catch(fail);
   }catch(e){fail(e)}
  }
@@ -813,16 +816,28 @@ function playOpening(){
   if(blockedAt!==null)began+=performance.now()-blockedAt;
   blockedAt=null;stage.classList.remove('await-gesture');
  };
- film.onpause=blocked;
+ film.onpause=()=>{
+  if(gone||!film.paused||film.ended||film.error)return;
+  if(!film.muted&&!document.hidden&&!furthest&&film.currentTime<0.05){startMovie(false,true);return}
+  blocked();
+ };
  film.onerror=()=>{if(film.error)fallback()};
  watchdog=setInterval(inspect,200);
  document.addEventListener('visibilitychange',inspect);
  film.onended=finish;skip.onclick=finish;
  stage.style.cursor='pointer';
- stage.addEventListener('click',e=>{
-  if(!gone&&!e.target.closest('button')&&!film.ended&&film.paused)startMovie();
- });
- film.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(film.paused)startMovie()}};
+ function enableSound(e){
+  if(gone||film.ended||e.target.closest('button'))return;
+  if(film.paused||film.muted)startMovie(false,false);
+ }
+ stage.addEventListener('click',enableSound);
+ stage.addEventListener('touchend',e=>{
+  if(e.touches.length===0&&!e.target.closest('button')){
+   if(e.cancelable)e.preventDefault();
+   enableSound(e);
+  }
+ },{passive:false});
+ film.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enableSound(e)}};
  stage.oncancel=e=>{e.preventDefault();finish()};
  stage.addEventListener('keydown',keys);stage.addEventListener('wheel',e=>e.stopPropagation());
  for(const e of ['touchstart','touchmove','touchend','pointerdown','pointerup'])stage.addEventListener(e,x=>x.stopPropagation());

@@ -50,10 +50,10 @@ function editLateStops(){
   });
  },()=>controls.forEach((el,i)=>d.extraDestinations[i].deadline=el.value));
 }
-const pageIssues={5:()=>['pickup','pickupName','pickupPhone','delivery','deliveryName','deliveryPhone'].filter(k=>!String(d[k]).trim()||(['pickup','delivery'].includes(k)&&d[k].trim().length<3)||((k.endsWith('Phone'))&&!phoneOK(d[k]))).concat(emailOK(d.email)?[]:['email']).concat((extraIssues()||d.service==='spot'&&d.extraDestinations.length)?['extraDestinations']:[]),7:()=>Array.from(new Set([...(!d.date||d.date<dateJP()||new Date(d.date+'T12:00:00+09:00').getUTCDay()===0||dateState.get(d.date)?.available===false?['date']:[]),...omakaseExpired(),...(d.service==='spot'&&!spotTimesOK()?['pickupEnd','deliveryEnd']:[])])),8:()=>[...(!Number.isSafeInteger(d.count)||d.count<1+extraCount()?['count']:[]),...(!d.types.length?['types']:[]),...(d.types.includes('その他')&&!d.other.trim()?['other']:[]),...(['length','width','height','weight'].filter(k=>d[k]===''||!Number.isFinite(Number(d[k]))||Number(d[k])<=0))],6:()=>d.km===''?['km']:[],9:()=>!d.handover?['handover']:[],10:()=>[...(!['現金','銀行振込',...(onlineAvailable?['クレジットカード']:[])].includes(d.payment)?['payment']:[]),...(['現金','クレジットカード'].includes(d.payment)&&(!d.paymentWhen||d.paymentWhen==='オンライン決済'&&!onlineAvailable)?['paymentWhen']:[])]};
+const pageIssues={5:()=>['pickup','pickupName','pickupPhone','delivery','deliveryName','deliveryPhone'].filter(k=>!String(d[k]).trim()||(['pickup','delivery'].includes(k)&&d[k].trim().length<3)||((k.endsWith('Phone'))&&!phoneOK(d[k]))).concat(emailOK(d.email)?[]:['email']).concat((extraIssues()||d.service==='spot'&&d.extraDestinations.length)?['extraDestinations']:[]),7:()=>Array.from(new Set([...(!d.date||d.date<dateJP()||regularClosed(d.date)||dateState.get(d.date)?.available===false?['date']:[]),...omakaseExpired(),...(d.service==='spot'&&!spotTimesOK()?['pickupEnd','deliveryEnd']:[])])),8:()=>[...(!Number.isSafeInteger(d.count)||d.count<1+extraCount()?['count']:[]),...(!d.types.length?['types']:[]),...(d.types.includes('その他')&&!d.other.trim()?['other']:[]),...(['length','width','height','weight'].filter(k=>d[k]===''||!Number.isFinite(Number(d[k]))||Number(d[k])<=0))],6:()=>d.km===''?['km']:[],9:()=>!d.handover?['handover']:[],10:()=>[...(!['現金','銀行振込',...(onlineAvailable?['クレジットカード']:[])].includes(d.payment)?['payment']:[]),...(['現金','クレジットカード'].includes(d.payment)&&(!d.paymentWhen||d.paymentWhen==='オンライン決済'&&!onlineAvailable)?['paymentWhen']:[])]};
 const spotTimesOK=()=>{const p=d.pickupEnd,t=d.deliveryEnd;return /^([01]\d|2[0-3]):[0-5]\d$/.test(p)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)&&p>='09:40'&&p<='16:00'&&t<='17:00'&&(+t.slice(0,2)*60 + +t.slice(3))-(+p.slice(0,2)*60 + +p.slice(3))>=20&&(d.date!==dateJP()||p>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()));};
 const attempted=new Set();
-const labels={email:'ご連絡先メールアドレス',pickup:'集荷先 住所・施設名',pickupBuilding:'集荷先 建物名・部屋番号',pickupName:'集荷先 ご担当者名',pickupPhone:'集荷先 電話番号',delivery:'お届け先 住所・施設名',deliveryBuilding:'お届け先 建物名・部屋番号',deliveryName:'お受け取りされる方のお名前',deliveryPhone:'お届け先 電話番号',km:'集荷先からお届け先までの走行距離（km）',date:'集荷希望日',pickupEnd:'何時までに集荷可能ですか？',deliveryEnd:'何時までに受け取り可能ですか？',count:'お荷物の個数',types:'お荷物の種類',other:'その他のお荷物の内容',length:'最大の縦（cm）',width:'最大の横（cm）',height:'最大の高さ（cm）',weight:'重量合計（kg）',care:'取り扱いの注意事項',handover:'受け渡し方法',stairs:'階段・エレベーター',parking:'搬入口・駐車場所',notes:'配送時の注意事項（任意）',payment:'お支払い方法',paymentWhen:'お支払い時期',sim:'走行距離（km）'};
+const labels={email:'荷主のメールアドレス（置き配写真の送付先）',pickup:'集荷先 住所・施設名',pickupBuilding:'集荷先 建物名・部屋番号',pickupName:'集荷先 ご担当者名',pickupPhone:'集荷先 電話番号',delivery:'お届け先 住所・施設名',deliveryBuilding:'お届け先 建物名・部屋番号',deliveryName:'お受け取りされる方のお名前',deliveryPhone:'お届け先 電話番号',km:'集荷先からお届け先までの走行距離（km）',date:'集荷希望日',pickupEnd:'何時までに集荷可能ですか？',deliveryEnd:'何時までに受け取り可能ですか？',count:'お荷物の個数',types:'お荷物の種類',other:'その他のお荷物の内容',length:'最大の縦（cm）',width:'最大の横（cm）',height:'最大の高さ（cm）',weight:'重量合計（kg）',care:'取り扱いの注意事項',handover:'受け渡し方法',stairs:'階段・エレベーター',parking:'搬入口・駐車場所',notes:'配送時の注意事項（任意）',payment:'お支払い方法',paymentWhen:'お支払い時期',sim:'走行距離（km）'};
 function position(el,x,y,w,h){Object.assign(el.style,{left:x/704*100+'%',top:y/528*100+'%',width:w/704*100+'%',height:h/528*100+'%'});layer.append(el);return el}
 function button(label,x,y,w,h,fn,{visible=false,selected=false,price=false,muted=false,key=null}={}){const b=document.createElement('button');b.type='button';b.className=visible?`field${selected?' choice on':''}${price?' price':''}${muted?' muted':''}`:'hot';b.textContent=label;b.setAttribute('aria-label',key?labels[key]+': '+label:label);if(key)b.dataset.field=key;b.onclick=fn;return position(b,x,y,w,h)}
 function hot(label,x,y,w,h,fn){return button(label,x,y,w,h,fn)}
@@ -115,7 +115,7 @@ function issueMessage(k){
    if(k!=='extraDestinations'&&invalidHours(d[k],k))return k==='pickupEnd'?'集荷期限は10:00〜16:00で選んでください。':'受取期限は10:00〜17:00で選んでください。';
  }
  if(current===7&&omakaseExpired().includes(k))return ({pickupEnd:'集荷期限',deliveryEnd:'受取期限',extraDestinations:'追加納品先の受取期限'})[k]+'が過ぎています。現在時刻より後の時刻か別の日付を選んでください。';
- if(k==='extraDestinations')return '追加納品先のお名前・電話番号・荷物個数をご確認ください。';if(['pickupEnd','deliveryEnd'].includes(k)&&d.service==='spot')return '優先配送（スポット）の時刻を確認してください（集荷09:40〜16:00、お届け完了17:00まで、集荷から20分以上）。';if(k==='count'&&d.extraDestinations.length)return '全納品先の合計個数は'+(1+extraCount())+'個以上必要です。';if(k==='km'&&routeError)return routeError;if(k==='km')return routeBusy?'走行距離の取得完了をお待ちください。':'概算料金を計算してください。';if(k==='email')return 'ご連絡先メールアドレスを確認してください。';if(k==='date'&&dateState.get(d.date)?.available===false)return 'この日は受付できません。別の日付を選択してください。';if(k==='date')return d.date?'本日以降の日曜以外の日付を選択してください。':'集荷希望日を選択してください。';if(k.endsWith('Phone')&&String(d[k]).trim())return labels[k]+'を確認してください。';return labels[k]+(['types','handover','payment','paymentWhen'].includes(k)?'を選択してください。':'を入力してください。');}
+ if(k==='extraDestinations')return '追加納品先のお名前・電話番号・荷物個数をご確認ください。';if(['pickupEnd','deliveryEnd'].includes(k)&&d.service==='spot')return '優先配送（スポット）の時刻を確認してください（集荷09:40〜16:00、お届け完了17:00まで、集荷から20分以上）。';if(k==='count'&&d.extraDestinations.length)return '全納品先の合計個数は'+(1+extraCount())+'個以上必要です。';if(k==='km'&&routeError)return routeError;if(k==='km')return routeBusy?'走行距離の取得完了をお待ちください。':'概算料金を計算してください。';if(k==='email')return '荷主のメールアドレス（置き配写真の送付先）を確認してください。';if(k==='date'&&dateState.get(d.date)?.available===false)return 'この日は受付できません。別の日付を選択してください。';if(k==='date')return d.date?'本日以降の営業日を選択してください。':'集荷希望日を選択してください。';if(k.endsWith('Phone')&&String(d[k]).trim())return labels[k]+'を確認してください。';return labels[k]+(['types','handover','payment','paymentWhen'].includes(k)?'を選択してください。':'を入力してください。');}
 function showValidation(n,focus=false){
  const issues=attempted.has(n)?(pageIssues[n]?.()||[]):[];
  if(!issues.length){attempted.delete(n);return true;}
@@ -140,7 +140,7 @@ function showValidation(n,focus=false){
 }
 function checkPage(n){const issues=pageIssues[n]?.()||[];if(!issues.length){attempted.delete(n);return true;}attempted.add(n);render();showValidation(n,true);if($("quickInputs").querySelector("[aria-invalid=true]"))$("foot").classList.add("expanded");return false;}
 let availabilitySeq=0,availabilityPending=null;
-async function next(){if(bookingBusy||current===6&&routeBusy)return;if(current===7){if(!checkPage(7)){if(!d.date||d.date<dateJP()||new Date(d.date+'T12:00:00+09:00').getUTCDay()===0||omakaseExpired().length||dateState.get(d.date)?.available===false)offerAgain();return;}const chosen=d.date,initial=snap(),nav=navigationVersion;
+async function next(){if(bookingBusy||current===6&&routeBusy)return;if(current===7){if(!checkPage(7)){if(!d.date||d.date<dateJP()||regularClosed(d.date)||omakaseExpired().length||dateState.get(d.date)?.available===false)offerAgain();return;}const chosen=d.date,initial=snap(),nav=navigationVersion;
  if(availabilityPending?.nav===nav&&availabilityPending.initial===initial)return;
  const seq=++availabilitySeq;availabilityPending={nav,initial,seq};
  const stale=()=>seq!==availabilitySeq||nav!==navigationVersion||current!==7||snap()!==initial||modal.open;say('受付状況を確認しています…');try{const a=await window.NOAGEBooking.create().availability(chosen,d.service);if(stale())return;dateState.set(chosen,a);if(!checkPage(7)){offerAgain();return;}
@@ -232,14 +232,14 @@ function chooseDate(fromDay=dateJP()){
  let offset=0, generation=0;
  modalOpen('集荷希望日を選択',root=>{
   const offerBox=document.createElement('div');root.append(offerBox);
-  const note=addP(root,'○・△の日付を選択できます。赤い日付は受付できません。');
+  const note=addP(root,'日曜・祝日（振替休日などを含む）は定休日です。○・△の日付を選択できます。');
   const nav=document.createElement('div');nav.className='dateNav';root.append(nav);
   const prev=bookBtn(nav,'前の週',()=>{offset=Math.max(0,offset-7);draw();});const label=document.createElement('strong');nav.append(label);bookBtn(nav,'次の週',()=>{offset+=7;draw();});
   const grid=document.createElement('div');grid.className='dateGrid';root.append(grid);
   function draw(){const seq=++generation;grid.replaceChildren();offerBox.replaceChildren();
    const first=offset?new Date(Date.parse(dateJP()+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10):fromDay;
    pickupNotice(offerBox,first,()=>seq===generation&&current===7&&modal.open);
-   prev.disabled=offset===0;const base=new Date(dateJP()+'T12:00:00+09:00');const dates=Array.from({length:7},(_,i)=>new Date(base.getTime()+(offset+i)*86400000));const fmt=x=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short'}).format(x);label.textContent=fmt(dates[0])+' ～ '+fmt(dates[6]);for(const x of dates){const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);const b=bookBtn(grid,fmt(x)+' 確認中',()=>{delete d.suggestedPickup;d.date=day;modal.close();render();},'dayOption');b.dataset.date=day;b.disabled=true;const apply=a=>{if(seq!==generation)return;dateState.set(day,a);b.disabled=!a.available;b.classList.toggle('unavailable',!a.available);b.textContent=fmt(x)+' '+(a.available?(d.service==='spot'?'△':a.plans.omakase.state):'× 受付不可');if(a.available&&d.date===day)b.classList.add('selectedDay');};if(x.getUTCDay()===0){apply({available:false});continue;}window.NOAGEBooking.create().availability(day,d.service).then(apply).catch(()=>{if(seq!==generation)return;b.textContent=fmt(x)+' 確認不可';b.classList.add('unknownDay');note.textContent='受付状況を取得できない日があります。通信をご確認ください。';});}}
+   prev.disabled=offset===0;const base=new Date(dateJP()+'T12:00:00+09:00');const dates=Array.from({length:7},(_,i)=>new Date(base.getTime()+(offset+i)*86400000));const fmt=x=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short'}).format(x);label.textContent=fmt(dates[0])+' ～ '+fmt(dates[6]);for(const x of dates){const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);const b=bookBtn(grid,fmt(x)+' 確認中',()=>{delete d.suggestedPickup;d.date=day;modal.close();render();},'dayOption');b.dataset.date=day;b.disabled=true;const apply=a=>{if(seq!==generation)return;dateState.set(day,a);b.disabled=!a.available;b.classList.toggle('unavailable',!a.available);b.textContent=fmt(x)+' '+(a.available?(d.service==='spot'?'△':a.plans.omakase.state):'× 受付不可');if(a.available&&d.date===day)b.classList.add('selectedDay');};if(regularClosed(day)){apply({available:false});continue;}window.NOAGEBooking.create().availability(day,d.service).then(apply).catch(()=>{if(seq!==generation)return;b.textContent=fmt(x)+' 確認不可';b.classList.add('unknownDay');note.textContent='受付状況を取得できない日があります。通信をご確認ください。';});}}
   draw();
  });
 }
@@ -461,7 +461,7 @@ let bookingAttempt=null, bookingBusy=false, finalQuote=null, finalPending=null, 
 
 const snap=()=>JSON.stringify(d);
 function finalMessage(t,error=false){say(t);if(error)$('hint').classList.add('validationHint');}
-function contactExtra(){return {dropPermissions:permittedDrops,email:d.email,consent:true};}
+function contactExtra(){return {shipperPhone,dropPermissions:permittedDrops,email:d.email,consent:true};}
 function invalidPage(){for(const p of [5,6,7,8,9,10])if((pageIssues[p]?.()||[]).length)return p;return null;}
 function recoveryContact(){if(bookingBusy)return;modalOpen('前回の受付結果について',root=>{addP(root,'重複配送を防ぐため、前回の依頼が受け付けられていないことをお電話でご確認ください。');for(const tel of ['048-947-5253','080-7084-1677']){const a=document.createElement('a');a.href='tel:'+tel.replaceAll('-','');a.textContent=tel;root.append(a);}bookBtn(root,'未受付を確認したので新しく依頼する',()=>{clearReceipt();bookingAttempt=null;modal.close();start();},'searchAction');});}
 let checkingPickup=false;
@@ -487,7 +487,7 @@ function updateFinal(){if(current!==11)return;const b=$('finalSend'),amount=$('f
 
  if(invalidPage()){b.disabled=false;b.textContent='入力内容を確認する';finalMessage('未入力・要確認の項目があります。');return;}
  if(finalQuote&&finalSnapshot===snap()){amount.removeAttribute('aria-label');amount.textContent=finalQuote.price===null?'料金を再確認してください':money(finalQuote.price)+(d.extraDestinations.length?'（税込）':'（税込）｜両便を比較');b.disabled=bookingBusy;b.textContent=bookingBusy?'送信中…':finalQuote.price===null?'料金を再確認する':reviewSnapshot===snap()?'元の条件で確認を依頼する':'この内容で配送を依頼する';const changed=d.km!==''&&finalQuote.price!==null&&Number(d.km)!==finalQuote.km;
- finalMessage(bookingBusy?'受付処理中です。画面を閉じないでください。':finalQuote.price===null?'料金と配送はまだ確定していません。内容を確認後、ご連絡します。ご利用条件と個人情報の取り扱いをご確認ください。':(changed?'距離を再計算しました。概算 '+quote(d.km)+' から最新の '+money(finalQuote.price)+' に更新しました。金額をご確認ください。':'')+'高速道路・駐車場料金は別途実費。ご利用条件・個人情報の取り扱いを確認し、同意のうえご依頼ください。'+(d.service==='spot'?' 優先配送（スポット）は空き状況確認後に予約確定します。':d.extraDestinations.length?' 複数納品先は内容確認後に予約確定となります。':''));return;}
+ finalMessage(bookingBusy?'受付処理中です。画面を閉じないでください。':finalQuote.price===null?'料金と配送はまだ確定していません。内容を確認後、ご連絡します。ご利用条件と個人情報の取り扱いをご確認ください。':(changed?'距離を再計算しました。概算 '+quote(d.km)+' から最新の '+money(finalQuote.price)+' に更新しました。金額をご確認ください。':'')+'待機料・高速代・駐車代は別途。ご利用条件・個人情報の取り扱いを確認し、同意のうえご依頼ください。'+(d.service==='spot'?' 優先配送（スポット）は空き状況確認後に予約確定します。':d.extraDestinations.length?' 複数納品先は内容確認後に予約確定となります。':''));return;}
  b.disabled=!!finalPending;b.textContent=finalPending?'料金・受付状況を確認中…':'もう一度確認する';if(finalError)finalMessage(finalError,true);else finalMessage('料金と受付状況を自動で確認しています。');
 }
 async function prepareFinal(){const snapshot=snap();if(finalPending?.snapshot===snapshot)return finalPending.promise;finalQuote=null;finalSnapshot='';finalError='';const job={snapshot};finalPending=job;updateFinal();
@@ -692,7 +692,7 @@ async function serverBooking(){if(bookingBusy)return;if(current!==11){jump(11);r
  }finally{bookingBusy=false;updateFinal();}
  if(bookingAttempt&&!bookingAttempt.result)finalMessage('受付結果が不明です。「受付結果を確認する」で照会してください。依頼は再送されません。',true);
 }
-let permittedDrops;
+let permittedDrops,shipperPhone='',shipperSource='';
 function submitRequest(){
  if(bookingBusy||modal.open)return;
  if(bookingAttempt||invalidPage()||!finalQuote||finalSnapshot!==snap())return confirmedRequest();
@@ -700,25 +700,36 @@ function submitRequest(){
  const snapshot=snap(),inputs=[];
  const needsDrop=[d,...d.extraDestinations].some(x=>(x.handover||d.handover)==='置き配');
  modalOpen(needsDrop?'置き配場所の確認':'手渡し・ご不在時の確認',root=>{
-  if(!needsDrop)addP(root,d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しです。内容を読み「確認して次へ」を押してください。':'手渡しのみならチェックは不要です。内容を読み「確認して次へ」を押してください。');
-  addP(root,'ご不在による再配達は承っておりません。不在時は受取人と送り主の双方に電話します。置き配できない場合は送り主と返送などを相談します。');
-  addP(root,'電話がつながらなくても、事前に了承された指定場所に安全に置ける場合は置き配します。');
-  addP(root,'受取人が了承した場合のみチェックし、指定場所を入力してください。手渡しでチェックがない場合、不在でも置き配しません。');
-  addP(root,'指定どおりに置いた時点で引き渡しとなり、その後の盗難・紛失等は原則として補償対象外です。当店に責任がある場合を除きます。写真と日時を記録し、全件完了後にご依頼主へメールでお知らせします。');
   const cash=d.payment==='現金'&&d.paymentWhen==='お届け時';
+  const sender=document.createElement('input'),caption=document.createElement('label');
+  caption.textContent='荷主の電話番号（不在時・置き配前の連絡先）';
+  sender.type='tel';sender.id='shipperPhone';sender.maxLength=20;sender.autocomplete='off';
+  const sourceKey=JSON.stringify([d.pickup,d.pickupPhone,d.email]);
+  sender.value=shipperSource===sourceKey?shipperPhone:d.pickupPhone;
+  caption.append(sender);root.append(caption);
+  addP(root,'初期値は集荷先の番号です。代理受け取りなどで荷主の番号が異なる場合は、ここで変更してください。');
+  if(!needsDrop)addP(root,d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しです。内容を読み「確認して次へ」を押してください。':'手渡しのみならチェックは不要です。内容を読み「確認して次へ」を押してください。');
+  addP(root,'ご不在による再配達は承っておりません。不在時は受取人と送り主の双方に電話します。置き配を断られた場合や安全に置けない場合は、荷主と返送日時を調整します。返送料は事前に金額をご案内し、合意後に別途請求します。');
+  if(!cash){
+  addP(root,'不在時は原則置き配です。置く前に必ず荷主に電話します。応答がなくても事前に了承された安全な指定場所へ置きます。お断りや危険がある場合は置きません。');
+  addP(root,'受取人が了承した場合のみチェックし、指定場所を入力してください。手渡しでチェックがない場合、不在でも置き配しません。');
+  addP(root,'指定どおりに置いた時点で引き渡しとなり、その後の盗難・紛失等は原則として補償対象外です。当店に責任がある場合を除きます。写真はお届け先ごとの完了メールに添付し、荷主の登録アドレスへ送ります。');
+
+  }
   if(cash&&needsDrop)addP(root,'お届け時の現金払いでは置き配を選べません。手渡しまたは別のお支払い方法をお選びください。');
   [d,...d.extraDestinations].forEach((x,i)=>{
    const required=(x.handover||d.handover)==='置き配';
    addP(root,(i+1)+'　'+(i?x.address:d.delivery)+' '+(i?x.building||'':d.deliveryBuilding||'')+' ／ '+(i?x.name:d.deliveryName));
    const check=document.createElement('input'),place=document.createElement('input'),label=document.createElement('label'),span=document.createElement('span');
    check.type='checkbox';check.disabled=cash;check.id='dropConsent'+i;
-   span.textContent=(required?'置き配（必須）':'不在時のみ置き配（任意）')+'　受取人の了承を確認済み';
+   span.textContent=(required?'置き配（必須）':'不在時のみ置き配（任意）')+'　受取人の了承を確認し、荷主が電話に出ない場合の置き配と写真のメール送付に同意します';
    label.append(check,span);place.maxLength=70;place.id='dropLocation'+i;place.placeholder='受取人の指定場所（例：玄関ドア右側）';place.setAttribute('aria-label','納品先'+(i+1)+'の指定場所');
    place.disabled=true;check.onchange=()=>{$('err').textContent='';place.disabled=!check.checked;if(!check.checked)place.value=''};
    if(!cash||required)root.append(label,place);inputs.push({required,check,place});
   });
   bookBtn(root,'確認して次へ',()=>{
    if(bookingBusy||!modal.open||snapshot!==snap())return;
+   if(!phoneOK(sender.value)){$('err').textContent='荷主の電話番号を確認してください。';sender.focus();return}
    const choices=[];
    for(const [i,{required,check,place}] of inputs.entries()){
     if(required&&!check.checked||check.checked&&(!place.value.trim()||cash)){
@@ -726,18 +737,18 @@ function submitRequest(){
      $('err').textContent='納品先'+(i+1)+(cash?'は手渡しに変更してください。':check.checked?'の指定場所を入力してください。':'の置き配には受取人の了承が必要です。了承がない場合は手渡しを選んでください。');
      if(!cash){missing.focus?.();missing.scrollIntoView?.({block:'center'})}return;
     }
-    choices.push(check.checked?{recipientAgreed:true,place:place.value.trim()}:null);
+    choices.push(check.checked?{unansweredAgreed:true,recipientAgreed:true,place:place.value.trim()}:null);
    }
    if(navigatorOffline()){$('err').textContent='まだ送信していません。接続が戻ったら、入力したまま「確認して次へ」を押してください。';return;}
-   permittedDrops=choices;modal.close();return confirmedRequest();
+   shipperSource=sourceKey;shipperPhone=sender.value.normalize("NFKC").trim();permittedDrops=choices;modal.close();return confirmedRequest();
   },'searchAction');
  });
 }
 function confirmedRequest(){
  if(bookingBusy)return;
  if(!bookingAttempt&&!invalidPage()&&finalQuote&&finalSnapshot===snap()){
-  const price=finalQuote.price===null?'料金未確定':money(finalQuote.price)+'（税込・実費別）';
-  if(!confirm(d.date+'　'+(d.service==='spot'?'優先配送（スポット）':'おまかせ便')+'　'+price+'\n集荷先：'+d.pickup+'\nお届け先：'+d.delivery+(d.extraDestinations.length?' ほか'+d.extraDestinations.length+'か所':'')+'\nご不在による再配達はできません。置き配は受取人が了承した指定場所に限ります。\nご利用条件と個人情報の取り扱いに同意して配送を依頼しますか？'))return;
+  const price=finalQuote.price===null?'料金未確定':money(finalQuote.price)+'（税込）\n集荷先・各お届け先で待機15分まで無料。超過5分ごとに200円（端数切り捨て）。\n高速・駐車場は事前確認のうえ実費を加算します。';
+  if(!confirm(d.date+'　'+(d.service==='spot'?'優先配送（スポット）':'おまかせ便')+'　'+price+'\n集荷先：'+d.pickup+'\nお届け先：'+d.delivery+(d.extraDestinations.length?' ほか'+d.extraDestinations.length+'か所':'')+'\n荷主の電話番号：'+shipperPhone+'\n荷主のメール：'+d.email+'\nご不在による再配達はできません。'+(d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しのみです。':permittedDrops?.some(Boolean)?'置き配は荷主に電話し、不通でも事前了承済みの指定場所で行います。完了メールに写真を添付します。':'手渡しのみです。不在時も置き配は行いません。')+'\nご利用条件と個人情報の取り扱いに同意して配送を依頼しますか？'))return;
  }
  return serverBooking();
 }
@@ -896,14 +907,14 @@ function phonePage(n){
   info('早めの集荷・お届けをご希望の方へ','集荷・受け取りが可能な期限を早めに設定してください。');break;
  case 3:
   info('集荷したその日にお届け','お預かりした荷物をその日のうちにお届けします。急ぎの配送は空き状況に応じてご相談ください。');
-  info('手渡しを基本に','お荷物の状態に配慮して運びます。置き配は受取人の了承と場所の指定がある場合のみです。');
+  info('手渡しを基本に','お荷物の状態に配慮して運びます。不在時は原則置き配です。荷主に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。');
   info('当日も事前予約も可能です','既存のご予約と期限を守りながら、集荷と配達の順番を調整します。');break;
  case 4:
   add($('earlyBookingNotice'));
   info('ご予約と時間指定',spot?'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。集荷・お届けの期限をご指定ください。':'当日・事前予約に対応します。短い時間帯の指定はできません。集荷・受け取りが可能な期限をお知らせください。');
   info('お運びできるもの','常温で運べる食品・書類・備品・日用品など。外装が汚れているお荷物や、液漏れなどでほかのお荷物を汚すおそれがあるものはお預かりできません。危険物、法令で禁止されているもの、温度管理が必要なものはお受けできません。');
   info('ご不在による再配達はできません','手渡しの場合は当日受け取れることをご確認ください。不在時は受取人と送り主に電話します。');
-  info('梱包とお受け渡し','破損や水漏れを防げるよう梱包してください。手渡しが基本です。置き配は受取人の了承と場所の指定がある場合のみです。送信前に指定場所を登録します。');break;
+  info('梱包とお受け渡し','破損や水漏れを防げるよう梱包してください。手渡しが基本です。不在時は原則置き配です。荷主に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');break;
  case 5:
   for(const k of ['pickup','delivery']){
    title(k==='pickup'?'集荷先':'お届け先');
@@ -913,9 +924,9 @@ function phonePage(n){
    }
   }break;
  case 6:
-  add(one('quoteHero'));info('料金について','高速道路・駐車場料金は別途実費請求です。利用前に確認します。');
+  add(one('quoteHero'));info('料金について','複数のお届け先でも基本料は1回分です。全区間の合計距離で計算し、距離料金は1円未満を四捨五入します。高速・駐車場は事前確認のうえ実費を加算します。');
   info('待機料金','各場所で15分まで無料。超過5分ごとに200円で、5分未満の端数は切り捨てます。');
-  info('キャンセル','料金案：仮受付中または集荷前日までは無料。予約確定後、当日の集荷直前までにお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
+  info('キャンセル','料金案：仮受付中または集荷前日までは無料。予約確定後、集荷予定日当日（出発前から集荷直前まで）にお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
  case 7:
   group('date');if(d.suggestedPickup)note('集荷候補 '+d.suggestedPickup+(spot?'':'以降')+'（仮受付）');group('pickupEnd',spot?'集荷期限':labels.pickupEnd);group('deliveryEnd',spot?'お届け期限':labels.deliveryEnd);
   if(!spot)note('初回集荷は9時半頃から。集荷期限は10〜16時、受取期限は10〜17時です。当日分は15時50分で受付を終了します。');break;
@@ -925,7 +936,7 @@ function phonePage(n){
   title('サイズ（各辺の最大値・cm）');add(row(...['length','width','height'].map(k=>{const col=make('div','mSize',labels[k].split('（')[0]);col.append(...byKey(k));return col})));
   group('weight');group('care','取り扱いの注意事項（任意）');break}
  case 9:
-  title('受け渡し方法');add(row(...byKey('handover')));note('置き配は受取人の了承と場所の指定がある場合のみです。送信前に指定場所を登録します。');group('notes');note('搬入口・駐車場所・受け渡し場所などをご記入ください。');break;
+  title('受け渡し方法');add(row(...byKey('handover')));note('不在時は原則置き配です。荷主に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');group('notes');note('搬入口・駐車場所・受け渡し場所などをご記入ください。');break;
  case 10:
   for(const [i,b] of byKey('payment').entries()){
    add(b);if(i<2&&b.classList.contains('on')){title('お支払いのタイミング');add(...byKey('paymentWhen').filter(el=>el.dataset.paymentFor===d.payment))}
@@ -944,8 +955,8 @@ function phonePage(n){
   info('時間指定はできますか？','両便とも集荷と配達の期限を確認します。時刻の指定や到着時刻の保証はできません。');
   info('冷蔵・冷凍品は運べますか？','常温で運べるお荷物のみ承ります。');
   info('支払い方法は？','現金・銀行振込（配送後7日以内）が使えます。予約時にカードを選べる場合は配送後にSquareのリンクからお支払いください。');
-  info('不在時は再配達できますか？','再配達は承っておりません。受取人と送り主に電話し、事前の了承と安全な指定場所があれば置き配します。置けない場合は送り主と返送などを相談します。');
-  info('キャンセル料は？','料金案：仮受付中または集荷前日までは無料。予約確定後、当日の集荷直前までにお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
+  info('不在時は再配達できますか？','再配達は承っておりません。受取人と荷主に電話します。荷主が不通でも、事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。置けない場合は荷主と返送日時を調整し、事前に合意した返送料を別途請求します。');
+  info('キャンセル料は？','料金案：仮受付中または集荷前日までは無料。予約確定後、集荷予定日当日（出発前から集荷直前まで）にお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
  case 16:
   info('電話受付　7:00〜21:00','048-947-5253　／　直通 080-7084-1677');add(primary(action('電話・公式LINE'),'mGo'));
   info('集荷エリア','東京23区、草加市、越谷市、三郷市、八潮市、川口市');info('お届けエリア','関東圏。遠方は個別にご相談ください。');break;
@@ -988,7 +999,7 @@ if(!phone?.matches){
  if(n===15)feeNote('現金・銀行振込（配送後7日以内）／カードは予約画面で確認',160,344,512,26);
 }
 if(n===4){if(d.service==='spot'){feeNote('混載で可能な範囲で優先。時刻保証はありません。',162,164,225,44);feeNote('集荷期限・お届け期限を入力。時間指定はできません。',415,160,188,54);}say('注意事項をご確認のうえ「次へ進む」を押してください。高速道路・駐車場料金は別途実費請求です。');}
-if(n===5){$('quickInputs').hidden=false;quickInput('email','email','ご連絡先メール（必須）');[['pickup',303,159,243,18],['pickupBuilding',303,186,328,18],['pickupName',303,213,328,18],['pickupPhone',303,240,328,18],['delivery',303,315,243,18],['deliveryBuilding',303,342,328,18],['deliveryName',303,369,328,18],['deliveryPhone',303,399,328,18]].forEach(a=>field(...a));for(const [k,y] of [['pickup',157],['delivery',313]]){const label=document.createElement('span');label.textContent='住所・施設名';label.className='placeLabel';position(label,155,y,141,23);const search=button('施設・住所検索',587,y,89,23,()=>addressSearch(k),{visible:true});search.className='placeSearch';}say('住所・施設名を押して検索。検索語と料金計算用の住所はGoogle Mapsへ送信されます。');const extra=$('extra');extra.hidden=false;extra.textContent='入力履歴・保存';extra.onclick=bookHome;extraDestinationButton();}
+if(n===5){$('quickInputs').hidden=false;quickInput('email','email','荷主のメール（必須）');[['pickup',303,159,243,18],['pickupBuilding',303,186,328,18],['pickupName',303,213,328,18],['pickupPhone',303,240,328,18],['delivery',303,315,243,18],['deliveryBuilding',303,342,328,18],['deliveryName',303,369,328,18],['deliveryPhone',303,399,328,18]].forEach(a=>field(...a));for(const [k,y] of [['pickup',157],['delivery',313]]){const label=document.createElement('span');label.textContent='住所・施設名';label.className='placeLabel';position(label,155,y,141,23);const search=button('施設・住所検索',587,y,89,23,()=>addressSearch(k),{visible:true});search.className='placeSearch';}say('住所・施設名を押して検索。検索語と料金計算用の住所はGoogle Mapsへ送信されます。');const extra=$('extra');extra.hidden=false;extra.textContent='入力履歴・保存';extra.onclick=bookHome;extraDestinationButton();}
 if(n===6){
  const hasQuote=d.km!==''&&!routeBusy;
  if(!phone?.matches)feeNote('変更・キャンセルはお電話ください',272,341,286,55);
@@ -1059,3 +1070,17 @@ const pendingKey=pendingReceipt();if(pendingKey){bookingAttempt={recoveredKey:pe
 render();
 if(current===1&&!pendingKey&&!bookingAttempt)playOpening(true);
 })();
+
+// Japan, modern holiday rules (2022 onward). Equinox dates projected after 2027.
+function regularClosed(day){
+ const year=Number(day.slice(0,4)),dow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+ if(dow(day)===0)return true;
+ const date=(m,d)=>new Date(Date.UTC(year,m-1,d)).toISOString().slice(0,10);
+ const mon=(m,n)=>date(m,1+(8-dow(date(m,1)))%7+7*(n-1));
+ const eq=a=>Math.floor(a+0.242194*(year-1980)-Math.floor((year-1980)/4));
+ const h=new Set([date(1,1),mon(1,2),date(2,11),date(2,23),date(3,eq(20.8431)),date(4,29),date(5,3),date(5,4),date(5,5),mon(7,3),date(8,11),mon(9,3),date(9,eq(23.2488)),mon(10,2),date(11,3),date(11,23)]);
+ const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ if(h.has(day)||h.has(shift(day,-1))&&h.has(shift(day,1)))return true;
+ for(let d=shift(day,-1);h.has(d);d=shift(d,-1))if(dow(d)===0)return true;
+ return false;
+}

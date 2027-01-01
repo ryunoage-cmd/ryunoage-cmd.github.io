@@ -711,7 +711,7 @@ function submitRequest(){
   if(!needsDrop)addP(root,d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しです。内容を読み「確認して次へ」を押してください。':'手渡しのみならチェックは不要です。内容を読み「確認して次へ」を押してください。');
   addP(root,'ご不在による再配達は承っておりません。不在時は受取人と送り主の双方に電話します。置き配を断られた場合や安全に置けない場合は、荷主様と返送日時を調整します。返送料は事前に金額をご案内し、合意後に別途請求します。');
   if(!cash){
-  addP(root,'不在時は原則置き配です。置く前に必ず荷主様に電話します。応答がなくても事前に了承された安全な指定場所へ置きます。お断りや危険がある場合は置きません。');
+  addP(root,'置き配は、お届け時に荷主様と受取人の双方から電話で了承を得た場合に限ります。どちらかと連絡が取れない場合や、安全を確認できない場合は置きません。');
   addP(root,'受取人が了承した場合のみチェックし、指定場所を入力してください。手渡しでチェックがない場合、不在でも置き配しません。');
   addP(root,'指定どおりに置いた時点で引き渡しとなり、その後の盗難・紛失等は原則として補償対象外です。当店に責任がある場合を除きます。写真はお届け先ごとの完了メールに添付し、荷主様の登録アドレスへ送ります。');
 
@@ -722,7 +722,7 @@ function submitRequest(){
    addP(root,(i+1)+'　'+(i?x.address:d.delivery)+' '+(i?x.building||'':d.deliveryBuilding||'')+' ／ '+(i?x.name:d.deliveryName));
    const check=document.createElement('input'),place=document.createElement('input'),label=document.createElement('label'),span=document.createElement('span');
    check.type='checkbox';check.disabled=cash;check.id='dropConsent'+i;
-   span.textContent=(required?'置き配（必須）':'不在時のみ置き配（任意）')+'　受取人の了承を確認し、荷主様が電話に出ない場合の置き配と写真のメール送付に同意します';
+   span.textContent=(required?'置き配（必須）':'不在時のみ置き配（任意）')+'　受取人の了承を確認し、お届け時に双方が電話で了承した場合の置き配と写真のメール送付に同意します';
    label.append(check,span);place.maxLength=70;place.id='dropLocation'+i;place.placeholder='受取人の指定場所（例：玄関ドア右側）';place.setAttribute('aria-label','納品先'+(i+1)+'の指定場所');
    place.disabled=true;check.onchange=()=>{$('err').textContent='';place.disabled=!check.checked;if(!check.checked)place.value=''};
    if(!cash||required)root.append(label,place);inputs.push({required,check,place});
@@ -737,7 +737,7 @@ function submitRequest(){
      $('err').textContent='納品先'+(i+1)+(cash?'は手渡しに変更してください。':check.checked?'の指定場所を入力してください。':'の置き配には受取人の了承が必要です。了承がない場合は手渡しを選んでください。');
      if(!cash){missing.focus?.();missing.scrollIntoView?.({block:'center'})}return;
     }
-    choices.push(check.checked?{unansweredAgreed:true,recipientAgreed:true,place:place.value.trim()}:null);
+    choices.push(check.checked?{phoneApprovalRequired:true,recipientAgreed:true,place:place.value.trim()}:null);
    }
    if(navigatorOffline()){$('err').textContent='まだ送信していません。接続が戻ったら、入力したまま「確認して次へ」を押してください。';return;}
    shipperSource=sourceKey;shipperPhone=sender.value.normalize("NFKC").trim();permittedDrops=choices;modal.close();return confirmedRequest();
@@ -748,7 +748,7 @@ function confirmedRequest(){
  if(bookingBusy)return;
  if(!bookingAttempt&&!invalidPage()&&finalQuote&&finalSnapshot===snap()){
   const price=finalQuote.price===null?'料金未確定':money(finalQuote.price)+'（税込）\n集荷先・各お届け先で待機15分まで無料。超過5分ごとに200円（端数切り捨て）。\n高速・駐車場は事前確認のうえ実費を加算します。';
-  if(!confirm(d.date+'　'+(d.service==='spot'?'優先配送（スポット）':'おまかせ便')+'　'+price+'\n集荷先：'+d.pickup+'\nお届け先：'+d.delivery+(d.extraDestinations.length?' ほか'+d.extraDestinations.length+'か所':'')+'\n荷主様の電話番号：'+shipperPhone+'\n荷主様のメール：'+d.email+'\nご不在による再配達はできません。'+(d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しのみです。':permittedDrops?.some(Boolean)?'置き配は荷主様に電話し、不通でも事前了承済みの指定場所で行います。完了メールに写真を添付します。':'手渡しのみです。不在時も置き配は行いません。')+'\nご利用条件と個人情報の取り扱いに同意して配送を依頼しますか？'))return;
+  if(!confirm(d.date+'　'+(d.service==='spot'?'優先配送（スポット）':'おまかせ便')+'　'+price+'\n集荷先：'+d.pickup+'\nお届け先：'+d.delivery+(d.extraDestinations.length?' ほか'+d.extraDestinations.length+'か所':'')+'\n荷主様の電話番号：'+shipperPhone+'\n荷主様のメール：'+d.email+'\nご不在による再配達はできません。'+(d.payment==='現金'&&d.paymentWhen==='お届け時'?'お届け時の現金払いは手渡しのみです。':permittedDrops?.some(Boolean)?'置き配はお届け時に荷主様と受取人の双方から電話で了承を得た場合に限ります。完了メールに写真を添付します。':'手渡しのみです。不在時も置き配は行いません。')+'\nご利用条件と個人情報の取り扱いに同意して配送を依頼しますか？'))return;
  }
  return serverBooking();
 }
@@ -914,7 +914,7 @@ function phonePage(n){
   info('ご予約と時間指定',spot?'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。集荷・お届けの期限をご指定ください。':'当日・事前予約に対応します。短い時間帯の指定はできません。集荷・受け取りが可能な期限をお知らせください。');
   info('お運びできるもの','常温で運べる食品・書類・備品・日用品など。外装が汚れているお荷物や、液漏れなどでほかのお荷物を汚すおそれがあるものはお預かりできません。危険物、法令で禁止されているもの、温度管理が必要なものはお受けできません。');
   info('ご不在による再配達はできません','手渡しの場合は当日受け取れることをご確認ください。不在時は受取人と送り主に電話します。');
-  info('梱包とお受け渡し','破損や水漏れを防げるよう梱包してください。手渡しが基本です。不在時は原則置き配です。荷主様に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');break;
+  info('梱包とお受け渡し','破損や水漏れを防げるよう梱包してください。手渡しが基本です。置き配はお届け時に荷主様と受取人の双方から電話で了承を得た場合に限ります。安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');break;
  case 5:
   for(const k of ['pickup','delivery']){
    title(k==='pickup'?'集荷先':'お届け先');
@@ -936,7 +936,7 @@ function phonePage(n){
   title('サイズ（各辺の最大値・cm）');add(row(...['length','width','height'].map(k=>{const col=make('div','mSize',labels[k].split('（')[0]);col.append(...byKey(k));return col})));
   group('weight');group('care','取り扱いの注意事項（任意）');break}
  case 9:
-  title('受け渡し方法');add(row(...byKey('handover')));note('不在時は原則置き配です。荷主様に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');group('notes');note('搬入口・駐車場所・受け渡し場所などをご記入ください。');break;
+  title('受け渡し方法');add(row(...byKey('handover')));note('置き配はお届け時に荷主様と受取人の双方から電話で了承を得た場合に限ります。安全な指定場所に置き、完了メールに写真を添付します。送信前に指定場所を登録します。');group('notes');note('搬入口・駐車場所・受け渡し場所などをご記入ください。');break;
  case 10:
   for(const [i,b] of byKey('payment').entries()){
    add(b);if(i<2&&b.classList.contains('on')){title('お支払いのタイミング');add(...byKey('paymentWhen').filter(el=>el.dataset.paymentFor===d.payment))}
@@ -952,11 +952,11 @@ function phonePage(n){
   note('集荷先とお届け先の住所・施設名で概算を確認できます。検索語と住所はGoogle Mapsに送信されます。');
   group('pickup','集荷先');group('delivery','お届け先');add(one('simAmount'),one('spotStrip'),one('feeNote'),primary(one('omakaseRequest')));break;
  case 15:
-  info('当日でも依頼できますか？','両便とも当日の空き状況に応じてWebからご依頼いただけます。');
+  info('当日でも依頼できますか？','Web受付中は両便とも当日の空き状況に応じて承ります。Web受付停止中は電話・公式LINEでご相談ください。');
   info('時間指定はできますか？','両便とも集荷と配達の期限を確認します。時刻の指定や到着時刻の保証はできません。');
   info('冷蔵・冷凍品は運べますか？','常温で運べるお荷物のみ承ります。');
   info('支払い方法は？','現金は集荷時またはお届け時、銀行振込は配送完了後7日以内（土日祝を含む）です。予約時にカードを選べる場合は配送後にSquareのリンクからお支払いください。');
-  info('不在時は再配達できますか？','再配達は承っておりません。受取人と荷主様に電話します。荷主様が不通でも、事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。置けない場合は荷主様と返送日時を調整し、事前に合意した返送料を別途請求します。');
+  info('不在時は再配達できますか？','再配達は承っておりません。荷主様と受取人の双方から電話で了承を得られた場合のみ、安全な指定場所に置き、完了メールに写真を添付します。置けない場合は荷主様と返送日時を調整し、事前に合意した返送料を別途請求します。');
   info('キャンセル料は？','料金案：仮受付中または集荷前日までは無料。予約確定後、集荷予定日当日（出発前から集荷直前まで）にお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
  case 16:
   info('電話受付　7:00〜21:00','048-947-5253　／　直通 080-7084-1677');add(primary(action('電話・公式LINE'),'mGo'));
@@ -1036,7 +1036,7 @@ if(n===6){
  say(routeBusy?'走行距離を取得しています。':hasQuote?(d.kmSource||'走行距離に基づく概算です。')+'。 金額欄を押すと距離・料金の詳細を確認できます。':routeError||'集荷先・お届け先から走行距離を計算します。');
 }
 if(n===7){if(d.suggestedPickup)say('集荷候補 '+d.suggestedPickup+(d.service==='spot'?'':'以降')+'（仮受付）');field('date',186,172,371,41,'年／月／日を選択');if(d.service==='spot'){feeNote('優先配送（スポット）：集荷期限',158,228,410,28);feeNote('お届け期限',158,314,410,28);field('pickupEnd',165,263,408,36,'集荷期限を選択（09:40〜16:00）');field('deliveryEnd',165,348,408,36,'お届け期限を選択（17:00まで）');say('両方の期限に間に合うか確認します。');}else for(const [k,y] of [['pickupEnd',263],['deliveryEnd',348]]){choice(k,'終日可能',166,y,167,36);const b=button(d[k]==='終日可能'?'□ 時間を選択':'✓ '+d[k]+'まで',343,y,230,36,()=>edit(k),{visible:true,selected:d[k]!=='終日可能',key:k});b.classList.add('choice');}}
-if(n===8){say('サイズは各辺の最大値、重量は全箱の合計を入力してください。');if(d.extraDestinations.length)say('各辺は最大値、重さ・個数は合計です。追加先 '+extraCount()+'個／1番目 '+Math.max(0,d.count-extraCount())+'個。');hot('個数を減らす',397,132,37,38,()=>{d.count=Math.max(1,d.count-1);render()});field('count',439,136,70,31);hot('個数を増やす',515,132,40,38,()=>{d.count++;render()});for(const [v,x] of [['箱',405],['袋',495],['その他',584]]){const b=button((d.types.includes(v)?'✓ ':'□ ')+v,x,186,85,34,()=>{d.types=d.types.includes(v)?d.types.filter(t=>t!==v):[...d.types,v];render()},{visible:true,selected:d.types.includes(v),key:'types'});b.classList.add('choice');b.setAttribute('aria-pressed',String(d.types.includes(v)))}field('length',395,236,50,26,'cm');field('width',495,236,48,26,'cm');field('height',594,236,49,26,'cm');field('weight',395,286,90,27,'kg');field('care',375,338,304,38,'例：われもの・天地無用');field('other',232,397,387,24,'その他を選択した場合に入力');}
+if(n===8){say('サイズは各辺の最大値、重量は全箱の合計です。');if(d.extraDestinations.length)say('各辺は最大値、重さ・個数は合計です。追加先 '+extraCount()+'個／1番目 '+Math.max(0,d.count-extraCount())+'個。');hot('個数を減らす',397,132,37,38,()=>{d.count=Math.max(1,d.count-1);render()});field('count',439,136,70,31);hot('個数を増やす',515,132,40,38,()=>{d.count++;render()});for(const [v,x] of [['箱',405],['袋',495],['その他',584]]){const b=button((d.types.includes(v)?'✓ ':'□ ')+v,x,186,85,34,()=>{d.types=d.types.includes(v)?d.types.filter(t=>t!==v):[...d.types,v];render()},{visible:true,selected:d.types.includes(v),key:'types'});b.classList.add('choice');b.setAttribute('aria-pressed',String(d.types.includes(v)))}field('length',395,236,50,26,'cm');field('width',495,236,48,26,'cm');field('height',594,236,49,26,'cm');field('weight',395,286,90,27,'kg');field('care',375,338,304,38,'例：われもの・天地無用');field('other',232,397,387,24,'その他を選択した場合に入力');}
 if(n===9){choice('handover','手渡し',400,140,132,38);choice('handover','置き配',539,140,141,38);const panel=document.createElement('div');panel.className='optionalRow';panel.style.flexDirection='column';panel.style.justifyContent='flex-start';panel.style.paddingTop='2%';panel.innerHTML='<strong>配送時の注意事項（任意）</strong><span>搬入口・駐車場所・受け渡し場所など</span>';position(panel,144,194,545,193);field('notes',161,278,509,87,'タップして入力');}
 if(n===10){refreshOnline();if(d.payment==='クレジットカード'&&(!onlineAvailable||d.paymentWhen!=='オンライン決済')){d.payment='';d.paymentWhen='';}choice('payment','現金',155,174,246,23);const card=choice('payment','クレジットカード',421,174,246,74);if(onlineAvailable){
  card.textContent=(d.payment==='クレジットカード'?'✓ ':'□ ')+'カード（配送後・Square）';
@@ -1075,7 +1075,7 @@ if(n===7&&omakaseExpired().includes('extraDestinations')){
  const btn=$('addDestination');btn.hidden=false;btn.textContent='追加納品先の受取期限を変更';btn.onclick=editLateStops;
 }
 showValidation(n);fit();
-if(!phone?.matches && !document.body.classList.contains('wide') && [5,11,12].includes(n))$('foot').classList.add('expanded');}
+if(!phone?.matches && !document.body.classList.contains('wide') && [12].includes(n))$('foot').classList.add('expanded');}
 $('home').onclick=()=>jump(1);$('prev').onclick=back;$('next').onclick=next;$('catalog').onclick=openCatalog;
 $('tools').onclick=()=>$('foot').classList.toggle('expanded');
 $('fold').onclick=()=>$('foot').classList.remove('expanded');

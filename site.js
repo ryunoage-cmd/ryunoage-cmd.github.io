@@ -287,7 +287,7 @@ async function autoDistance(force=false){
  if(ticket!==routeSeq)return;d.km=String(total/1000);d.kmSource='Google Maps 概算';}
  catch(e){if(ticket===routeSeq)routeError=e.message==='429'||e.status===429?'自動計算は一時休止中です。金額欄からお電話でご相談ください。':[404,405,503].includes(e.status)?'現在、自動見積もりを利用できません。お電話でご相談ください。':'距離を取得できません（'+(/^[0-9]{3}$/.test(e.message)?'HTTP '+e.message:'通信エラー')+'）。住所を確認して再計算するかお問い合わせください。';}finally{if(ticket===routeSeq){routeBusy=false;render();}}
 }
-function distanceDialog(){modalOpen('概算料金の確認',root=>{addP(root,'おまかせ便 基本980円／優先配送（スポット） 基本1,480円、どちらも1kmあたり120円（税込）。高速・駐車場料金は実費別途。');if(d.km!=='')addP(root,`${d.km}km／${quote(d.km)}${quoteSource()}`);if(routeError)addP(root,routeError);const g=document.createElement('div');g.className='catalog';for(const [label,fn] of [['距離を自動計算する',()=>{modal.close();autoDistance(true)}],['Googleマップで経路を確認',route],['電話で相談する',()=>{modal.close();contact(false)}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;g.append(b)}root.append(g);});}
+function distanceDialog(){modalOpen('概算料金の確認',root=>{addP(root,'おまかせ便 基本980円／優先配送（スポット） 基本1,480円、どちらも1kmあたり120円（税込）。高速・駐車場料金は実費別途。');addP(root,'おまかせ便は複数のお荷物を効率よく運びます。優先配送も混載で、可能な範囲で優先します。貸切・直送・到着時刻の保証はありません。');if(d.km!=='')addP(root,`${d.km}km／${quote(d.km)}${quoteSource()}`);if(routeError)addP(root,routeError);const g=document.createElement('div');g.className='catalog';for(const [label,fn] of [['距離を自動計算する',()=>{modal.close();autoDistance(true)}],['Googleマップで経路を確認',route],['電話で相談する',()=>{modal.close();contact(false)}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;g.append(b)}root.append(g);});}
 
 function addressSearch(k){let q,manual,results,status,maps,seq=0,originalQuery,manualEdited=false;const endpoint=MAP_PLACES;
  modalOpen(labels[k]+'の検索',root=>{
@@ -948,13 +948,14 @@ function phonePage(n){
   reviewLabel('概算配送料金',6);add(total);send.removeAttribute('aria-label');break;
  case 12:case 13:add(one('badge'));break;
  case 14:
+  note('両便とも混載です。優先配送は可能な範囲で優先し、到着時刻の保証はありません。');
   note('集荷先とお届け先の住所・施設名で概算を確認できます。検索語と住所はGoogle Mapsに送信されます。');
   group('pickup','集荷先');group('delivery','お届け先');add(one('simAmount'),one('spotStrip'),one('feeNote'),primary(one('omakaseRequest')));break;
  case 15:
   info('当日でも依頼できますか？','両便とも当日の空き状況に応じてWebからご依頼いただけます。');
   info('時間指定はできますか？','両便とも集荷と配達の期限を確認します。時刻の指定や到着時刻の保証はできません。');
   info('冷蔵・冷凍品は運べますか？','常温で運べるお荷物のみ承ります。');
-  info('支払い方法は？','現金・銀行振込（配送後7日以内）が使えます。予約時にカードを選べる場合は配送後にSquareのリンクからお支払いください。');
+  info('支払い方法は？','現金は集荷時またはお届け時、銀行振込は配送完了後7日以内（土日祝を含む）です。予約時にカードを選べる場合は配送後にSquareのリンクからお支払いください。');
   info('不在時は再配達できますか？','再配達は承っておりません。受取人と荷主様に電話します。荷主様が不通でも、事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。置けない場合は荷主様と返送日時を調整し、事前に合意した返送料を別途請求します。');
   info('キャンセル料は？','料金案：仮受付中または集荷前日までは無料。予約確定後、集荷予定日当日（出発前から集荷直前まで）にお客様のご都合で取り消す場合は基本料（おまかせ便980円、優先配送（スポット）1,480円）が上限です。約款・法令の上限が低い場合はそちらを適用します。変更・中止はお電話ください。');break;
  case 16:
@@ -986,7 +987,14 @@ document.body.style.setProperty('--scene','url("'+source(n)+'")');
 $('foot').classList.remove('expanded');
 $('tools').textContent=n===5?'メール・追加先':n===11?'ご利用条件':n===10?'お支払い詳細':'補足・操作';
 $('tools').hidden=![1,4,5,6,7,8,9,10,11,12,14,16].includes(n);
-$('earlyBookingNotice').hidden=![1,4].includes(n);$('policyLinks').hidden=![1,4,11,16].includes(n);if(art.getAttribute('src')!==source(n))art.src=source(n);art.alt=titles[n-1];$('stage').setAttribute('aria-label',`${n}ページ目 ${titles[n-1]}`);$('counter').textContent=`${n} / 18`;$('prev').disabled=n===1&&!history.length;$('next').textContent=n===11?'確認・送信':([12,13,18].includes(n)?'トップ':'→');layer.replaceChildren();$('extra').hidden=true;$('addDestination').hidden=true;$('quickInputs').replaceChildren();$('quickInputs').hidden=true;say(n===1?'左右スワイプ・矢印で案内。配送依頼は注意事項へ直接進みます。':'');
+$('earlyBookingNotice').hidden=![1,4].includes(n);$('policyLinks').hidden=![1,4,11,15,16].includes(n);if(art.getAttribute('src')!==source(n)){
+ // Hide the previous illustration until the new page has loaded.
+ art.style.visibility='hidden';
+ art.onload=()=>{if(art.complete&&art.naturalWidth&&art.getAttribute('src')===source(current))art.style.visibility='visible'};
+ art.src=source(n);
+ if(art.complete&&art.naturalWidth)art.onload();
+}
+art.alt=titles[n-1];$('stage').setAttribute('aria-label',`${n}ページ目 ${titles[n-1]}`);$('counter').textContent=`${n} / 18`;$('prev').disabled=n===1&&!history.length;$('next').textContent=n===11?'確認・送信':([12,13,18].includes(n)?'トップ':'→');layer.replaceChildren();$('extra').hidden=true;$('addDestination').hidden=true;$('quickInputs').replaceChildren();$('quickInputs').hidden=true;say(n===1?'左右スワイプ・矢印で案内。配送依頼は注意事項へ直接進みます。':'');
 // Footer buttons align with the original artwork; top and result pages have no painted arrows.
 if(n===1){const reception=document.createElement('div');reception.id='todayReception';reception.setAttribute('role','status');position(reception,386,337,277,30);updateReception();refreshReception();const title=document.createElement('div');title.className='serviceTitle';title.innerHTML='<span>軽貨物配送サービス</span><strong>ノアージュ</strong>';position(title,158,17,263,62);hot('配送を依頼する',142,375,263,58,start);hot('料金を確認する',406,375,269,58,()=>jump(14));const spot=button('優先配送（スポット） 1,480円＋120円/km（税込）｜ご相談',151,299,513,29,()=>contact(true),{visible:true});spot.classList.add('spotStrip');hot('よくあるご質問',39,445,190,47,()=>jump(15));hot('お問い合わせ',235,445,192,47,()=>jump(16));hot('オープニング',434,445,186,47,playOpening);const arrow=button('次へ進む',622,446,78,78,()=>jump(2),{visible:true});arrow.className='homeArrow';arrow.innerHTML='<span aria-hidden="true">➜</span><strong>次へ進む</strong>';}
 else if([12,13,18].includes(n)){hot('よくあるご質問',40,447,190,44,()=>jump(15));hot('お問い合わせ',238,447,190,44,()=>jump(16));hot('オープニング',440,447,180,44,playOpening);}
@@ -996,7 +1004,7 @@ if(!phone?.matches){
  if(n===2)feeNote('複数のご依頼をまとめて、移動の無駄を減らします。',162,162,154,48);
  if(n===3)feeNote('当日も事前予約も受付。既存のご予約と期限を守れる範囲で運びます。',168,362,422,45);
  if(n===4&&d.service!=='spot')feeNote('当日・事前予約ともに、空き状況を確認します。',161,163,229,48);
- if(n===15)feeNote('現金・銀行振込（配送後7日以内）／カードは予約画面で確認',160,344,512,26);
+ if(n===15)feeNote('現金・振込（配送後7日以内）・カード（選択時のみ）',160,344,512,26);
 }
 if(n===4){if(d.service==='spot'){feeNote('混載で可能な範囲で優先。時刻保証はありません。',162,164,225,44);feeNote('集荷期限・お届け期限を入力。時間指定はできません。',415,160,188,54);}say('注意事項をご確認のうえ「次へ進む」を押してください。高速道路・駐車場料金は別途実費請求です。');}
 if(n===5){$('quickInputs').hidden=false;quickInput('email','email','荷主様のメール（必須）');[['pickup',303,159,243,18],['pickupBuilding',303,186,328,18],['pickupName',303,213,328,18],['pickupPhone',303,240,328,18],['delivery',303,315,243,18],['deliveryBuilding',303,342,328,18],['deliveryName',303,369,328,18],['deliveryPhone',303,399,328,18]].forEach(a=>field(...a));for(const [k,y] of [['pickup',157],['delivery',313]]){const label=document.createElement('span');label.textContent='住所・施設名';label.className='placeLabel';position(label,155,y,141,23);const search=button('施設・住所検索',587,y,89,23,()=>addressSearch(k),{visible:true});search.className='placeSearch';}say('住所・施設名を押して検索。検索語と料金計算用の住所はGoogle Mapsへ送信されます。');const extra=$('extra');extra.hidden=false;extra.textContent='入力履歴・保存';extra.onclick=bookHome;extraDestinationButton();}
@@ -1031,9 +1039,9 @@ if(n===14){
  const b=button(amount,155,245,521,51,()=>{if(!d.pickup)addressSearch('pickup');else if(!d.delivery)addressSearch('delivery');else if(has)distanceDialog();else autoDistance(true)},{visible:true,price:true});b.classList.add('simAmount');b.replaceChildren();const a=document.createElement('strong');a.textContent=has?'おまかせ便 '+amount:amount;const line=document.createElement('span');line.textContent=has?'走行距離 '+d.km+'km ／ Google Maps 概算':ready?'一般道優先の概算':'名前・電話番号の入力は不要です';b.append(a,line);
  const spot=button(has?'優先配送（スポット） '+quote(d.km,'spot')+'｜相談する':'優先配送（スポット） 1,480円＋120円/km｜相談する',157,333,517,33,()=>contact(true),{visible:true});spot.classList.add('spotStrip');
  feeNote('おまかせ便 980円＋120円/km（税込）／高速道路・駐車場は別途実費',157,366,517,19);
- const request=button(estimateOnly?'配送のご相談はこちら':'おまかせ便を依頼する',246,407,338,25,estimateOnly?()=>contact(false):start,{visible:true});request.classList.add('omakaseRequest');say(routeError|| (routeBusy?'走行距離を取得しています。':'住所・施設名から2つのプランの料金を確認。優先配送（スポット）は空き状況に応じてご相談ください。'));
+ const request=button(estimateOnly?'配送のご相談はこちら':'おまかせ便を依頼する',246,407,338,25,estimateOnly?()=>contact(false):start,{visible:true});request.classList.add('omakaseRequest');say(routeError|| (routeBusy?'走行距離を取得しています。':'両便とも混載です。優先配送は可能な範囲で優先し、到着時刻の保証はありません。'));
 }
-if(n===15){feeNote('変更・キャンセルはお早めにお電話ください。',162,403,510,23);feeNote('両便とも集荷と配達の期限を確認します。時刻保証はありません。',161,230,511,22);}
+if(n===15){feeNote('料金案：仮受付中・前日まで無料。当日はご利用条件へ',162,403,510,23);feeNote('両便とも集荷と配達の期限を確認します。時刻保証はありません。',161,230,511,22);}
 if(n===16){hot('電話・公式LINE',152,147,526,119,contact);say('電話・公式LINEの案内をタップすると連絡先を確認できます。');}
 if(n===17&&!phone?.matches){
   for(const [style,label,x,y,w,h] of [

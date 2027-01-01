@@ -907,8 +907,8 @@ function phonePage(n){
   info('早めの集荷・お届けをご希望の方へ','集荷・受け取りが可能な期限を早めに設定してください。');break;
  case 3:
   info('集荷したその日にお届け','お預かりした荷物をその日のうちにお届けします。急ぎの配送は空き状況に応じてご相談ください。');
-  info('手渡しを基本に','お荷物の状態に配慮して運びます。不在時は原則置き配です。荷主様に電話し、不通でも事前了承済みの安全な指定場所に置き、完了メールに写真を添付します。');
-  info('当日も事前予約も可能です','既存のご予約と期限を守りながら、集荷と配達の順番を調整します。');break;
+  info('手渡しを基本に','お荷物の状態に配慮して運びます。置き配にも対応しております。');
+  info('予約制中心でスムーズ','事前予約を中心に、効率よく配送いたします。当日のご依頼もお気軽にご相談ください。');break;
  case 4:
   add($('earlyBookingNotice'));
   info('ご予約と時間指定',spot?'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。集荷・お届けの期限をご指定ください。':'当日・事前予約に対応します。短い時間帯の指定はできません。集荷・受け取りが可能な期限をお知らせください。');
@@ -1002,7 +1002,22 @@ else{hot('戻る',0,438,90,90,back);hot('よくあるご質問',91,446,164,47,()
 if(!phone?.matches){
  if(n===1)feeNote('当日・事前予約に対応　受付状況は下記へ',146,192,508,48);
  if(n===2)feeNote('複数のご依頼をまとめて、移動の無駄を減らします。',162,162,154,48);
- if(n===3)feeNote('当日も事前予約も受付。既存のご予約と期限を守れる範囲で運びます。',168,362,422,45);
+ if(n===3){
+  const copy=document.createElement('div');
+  copy.style.cssText='position:absolute;inset:0;pointer-events:none';
+  copy.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 900 675" style="display:block" font-family="'Hiragino Sans','Noto Sans CJK JP',sans-serif" font-weight="700" font-size="16" fill="#070949">
+   <defs><linearGradient id="cardSky"><stop stop-color="#d9f4fd"/><stop offset=".36" stop-color="#e8f8fd"/><stop offset=".65" stop-color="#e8f7fe"/><stop offset="1" stop-color="#cef3fe"/></linearGradient>
+   <linearGradient id="cardShade" x2="0" y2="1"><stop stop-color="#74dafa" stop-opacity="0"/><stop offset="1" stop-color="#74dafa" stop-opacity=".21"/></linearGradient>
+   <linearGradient id="dropSky"><stop stop-color="#cff1fe"/><stop offset=".5" stop-color="#e0f6fb"/><stop offset="1" stop-color="#dff6fc"/></linearGradient></defs>
+   <rect x="240" y="363" width="329" height="21" fill="url(#dropSky)"/>
+   <text x="244" y="379">置き配にも対応しております。</text>
+   <rect x="237" y="453" width="496" height="41" fill="url(#cardSky)"/>
+   <rect x="237" y="453" width="496" height="41" fill="url(#cardShade)"/>
+   <text x="244" y="469">事前予約を中心に、効率よく配送いたします。</text>
+   <text x="244" y="490">当日のご依頼もお気軽にご相談ください。</text>
+  </svg>`;
+  layer.append(copy);
+ }
  if(n===4&&d.service!=='spot')feeNote('当日・事前予約ともに、空き状況を確認します。',161,163,229,48);
  if(n===15)feeNote('現金・振込（配送後7日以内）・カード（選択時のみ）',160,344,512,26);
 }

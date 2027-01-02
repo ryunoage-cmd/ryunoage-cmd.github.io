@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const BASE='https://api.noage-delivery.com';
-const POLICY_VERSION='noage-policy-p49-draft24';
+const POLICY_VERSION='noage-policy-p49-final24';
 const ORIGINS=['https://noage-delivery.com'];
 const paymentMap={'現金|集荷時':'cash_pickup','現金|お届け時':'cash_delivery','クレジットカード|集荷時決済':'card_pickup','クレジットカード|オンライン決済':'card_online','銀行振込|':'bank'};
 const txt=(v,n)=>String(v??'').trim().slice(0,n);

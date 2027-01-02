@@ -81,11 +81,14 @@ function advancePage(){
 const estimateOnly=false;
 let navigationVersion=0;
 function showBookingHelp(error,n,remember){
- modalOpen(error?'受付状況を確認できません':'Web予約受付は停止中です',root=>{
-  addP(root,error?'通信状況を確認してもう一度お試しください。':'配送のご相談はお電話または公式LINEで承ります。');
+ modalOpen(error?'Web受付の状況を確認できません':'電話・公式LINEで配送を依頼する',root=>{
+  addP(root,'電話受付 7:00〜21:00 ／ 公式LINEは24時間送信できます。');
+  contactLinks(root);
+  addP(root,'希望日、集荷先とお届け先の市区町村、荷物の種類・大きさ・個数をお知らせください。');
+  addP(root,'空き状況と料金をご案内し、双方の合意で予約が確定します。LINEの送信だけでは確定しません。');
   if(error)bookBtn(root,'もう一度確認する',()=>{modal.close();receptionCache=null;jump(n,remember)},'searchAction');
   bookBtn(root,'料金を確認する',()=>{modal.close();jump(14)},'searchAction');
-  bookBtn(root,'電話・LINEで相談する',()=>{modal.close();contact(false)},'searchAction');
+
  });
 }
 function jump(n,remember=true){
@@ -808,7 +811,8 @@ function playOpening(waitForTap=false){
  window.addEventListener('pagehide',finish,{once:true});if(waitForTap!==true)startMovie();
 }
 function openCatalog(){if(bookingBusy||bookingAttempt&&!bookingAttempt.result)return;modalOpen('ご案内一覧',root=>{addP(root,'配送依頼はトップのボタンから開始してください。');const g=document.createElement('div');g.className='catalog';titles.forEach((t,i)=>{if(i===11&&!d.receiptId)return;const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{modal.close();jump(i+1)};g.append(b)});root.append(g)});}
-function contact(spot=false){spot=spot===true;modalOpen(spot?'優先配送（スポット）のご相談':'お問い合わせ',root=>{if(spot){addP(root,'優先・混載：基本1,480円＋120円/km（税込）。高速道路・駐車場は別途実費。');if(d.km!=='')addP(root,'走行距離 '+d.km+'km／概算 '+quote(d.km,'spot'));addP(root,'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。空き状況と既存予約を確認してから確定します。');if(!estimateOnly)bookBtn(root,'優先配送（スポット）をWebで仮受付する',()=>{modal.close();start('spot')},'searchAction');}addP(root,'電話受付 7:00〜21:00／公式LINE');const g=document.createElement('div');g.className='linkrow';for(const [text,href] of [['048-947-5253','tel:0489475253'],['080-7084-1677','tel:08070841677'],['公式LINE','https://line.me/R/ti/p/@875pekhu']]){const a=document.createElement('a');a.textContent=text;a.href=href;a.rel='noopener noreferrer';g.append(a)}root.append(g);addP(root,'急ぎの配送はお電話でご相談ください。')});}
+function contactLinks(root){const g=document.createElement('div');g.className='linkrow';for(const [text,href] of [['048-947-5253','tel:0489475253'],['080-7084-1677','tel:08070841677'],['公式LINE','https://line.me/R/ti/p/@875pekhu']]){const a=document.createElement('a');a.textContent=text;a.href=href;a.rel='noopener noreferrer';g.append(a)}root.append(g);}
+function contact(spot=false){spot=spot===true;modalOpen(spot?'優先配送（スポット）のご相談':'お問い合わせ',root=>{if(spot){addP(root,'優先・混載：基本1,480円＋120円/km（税込）。高速道路・駐車場は別途実費。');if(d.km!=='')addP(root,'走行距離 '+d.km+'km／概算 '+quote(d.km,'spot'));addP(root,'混載の中で可能な範囲で優先します。貸切・直送・時刻保証はありません。空き状況と既存予約を確認してから確定します。');if(!estimateOnly)bookBtn(root,'優先配送（スポット）をWebで仮受付する',()=>{modal.close();start('spot')},'searchAction');}addP(root,'電話受付 7:00〜21:00／公式LINE');contactLinks(root);addP(root,'急ぎの配送はお電話でご相談ください。')});}
 let receptionCache=null,receptionPending=false;
 let receptionTimer;
 function planReceptionChange(){
@@ -823,7 +827,7 @@ function updateReception(){
  if(status?.bookingEnabled&&Date.now()>=Date.parse(dateJP()+'T15:50:00+09:00')){
   el.className='todayReception stop';el.textContent='× 本日の集荷受付は終了';return;
  }
- const info=!status?['checking','受付状況を確認中…']:status.error?['checking','受付状況を確認できません']:!status.bookingEnabled?['stop','Web受付停止中']:status.state==='○'?['open','○ 即時確定（条件による）']:status.state==='△'?['consult','空き状況を確認して受付']:['stop','本日分は受付終了'];
+ const info=!status?['checking','受付状況を確認中…']:status.error?['checking','受付状況を確認できません']:!status.bookingEnabled?['consult','電話・LINEで受付']:status.state==='○'?['open','○ 即時確定（条件による）']:status.state==='△'?['consult','空き状況を確認して受付']:['stop','本日分は受付終了'];
  el.className='todayReception '+info[0];el.textContent=info[1];
 }
 function refreshReception(forEntry=false){
@@ -952,7 +956,7 @@ function phonePage(n){
   note('集荷先とお届け先の住所・施設名で概算を確認できます。検索語と住所はGoogle Mapsに送信されます。');
   group('pickup','集荷先');group('delivery','お届け先');add(one('simAmount'),one('spotStrip'),one('feeNote'),primary(one('omakaseRequest')));break;
  case 15:
-  info('当日でも依頼できますか？','Web受付中は両便とも当日の空き状況に応じて承ります。Web受付停止中は電話・公式LINEでご相談ください。');
+  info('当日でも依頼できますか？','Web受付中は両便とも当日の空き状況に応じて承ります。Web受付停止中も電話・公式LINEでご依頼いただけます。');
   info('時間指定はできますか？','両便とも集荷と配達の期限を確認します。時刻の指定や到着時刻の保証はできません。');
   info('冷蔵・冷凍品は運べますか？','常温で運べるお荷物のみ承ります。');
   info('支払い方法は？','現金は集荷時またはお届け時、銀行振込は配送完了後7日以内（土日祝を含む）です。予約時にカードを選べる場合は配送後にSquareのリンクからお支払いください。');

@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const BASE='https://api.noage-delivery.com';
-const POLICY_VERSION='noage-policy-p49-draft20';
+const POLICY_VERSION='noage-policy-p49-draft24';
 const ORIGINS=['https://noage-delivery.com'];
 const paymentMap={'現金|集荷時':'cash_pickup','現金|お届け時':'cash_delivery','クレジットカード|集荷時決済':'card_pickup','クレジットカード|オンライン決済':'card_online','銀行振込|':'bank'};
 const txt=(v,n)=>String(v??'').trim().slice(0,n);
@@ -24,7 +24,7 @@ function create({fetcher=fetch,origin=location.origin}={}){
  function assertOrigin(){if(!ORIGINS.includes(origin))throw Error('正式サイトでのみご依頼いただけます。');}
  async function api(path,body){assertOrigin();const response=await fetcher(BASE+path,{method:body===undefined?'GET':'POST',credentials:'omit',cache:'no-store',redirect:'error',...(body===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),signal:AbortSignal.timeout(path==='/requests/receipt'?6500:25000)});let data;try{data=await response.json()}catch{throw Error('サーバーからの応答を確認できません。');}if(!response.ok){const e=Error('サーバー応答 HTTP '+response.status+'：'+(response.status===429?'アクセスが集中しています。時間をおいてご確認ください。':response.status>=500?'現在、受付状況を確認できません。':'入力内容と受付条件をご確認ください。'));e.status=response.status;if(['DEADLINE_PASSED','OPTION_CHANGED'].includes(data?.code))e.code=data.code;if(data?.code==='ROUTE_OPTION'&&data.option){e.code=data.code;e.option=data.option;}throw e;}return data;}
  async function health(){const h=await api('/health');
- if(h?.status==='production'&&/^P31-v(?:2[0-3]|29|3[0-9]|40|41|42|43|44|45|46|47|48|49|5[0-9]|6[0-9]|7[0-9]|8[0-9]|90|91|92|93|94|95|96|97|98|99|100)-closed$/.test(h.build)&&h.bookingEnabled===false)return {bookingEnabled:false,productionPaymentsEnabled:false};
+ if(h?.status==='production'&&/^P31-v(?:2[0-3]|29|3[0-9]|40|41|42|43|44|45|46|47|48|49|5[0-9]|6[0-9]|7[0-9]|8[0-9]|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105)-closed$/.test(h.build)&&h.bookingEnabled===false)return {bookingEnabled:false,productionPaymentsEnabled:false};
  if(!h||h.status!=='production'||h.release!=='P31-production-candidate'||h.build!=='P31.0'||h.pickupProofEnabled!==true||h.notificationRevision!=='P31-v15'||h.billingRevision!=='P31-v16'||h.manualApproval!==true||h.configurationReady!==true||h.priceVersion!=='p29-980-1480-120-v6'||typeof h.bookingEnabled!=='boolean'||h.policyVersion!==POLICY_VERSION||typeof h.policyApproved!=='boolean'||(h.bookingEnabled&&!h.policyApproved)||typeof h.notificationsEnabled!=='boolean'||typeof h.productionPaymentsEnabled!=='boolean'||h.sandboxAutoPollEnabled!==false)throw Error('現在Web受付は確認できません。お電話でご相談ください。');return h;}
  async function ready(){const h=await health();if(!h.bookingEnabled)throw Error('現在Web受付は停止中です。お電話でご相談ください。');return h;}
  async function reception(date){const h=await health();if(!h.bookingEnabled)return {bookingEnabled:false};const a=await availability(date,'spot');return {bookingEnabled:a.bookingEnabled,state:a.closed?'×':a.serviceState};}
